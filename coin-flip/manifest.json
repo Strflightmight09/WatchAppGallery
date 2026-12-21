@@ -1,0 +1,8 @@
+{
+  "id": "coin-flip",
+  "name": "Coin flip",
+  "version": 1,
+  "type": "app",
+  "permissions": [],
+  "sdkVersion": 1
+}

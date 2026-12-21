@@ -1,0 +1,11 @@
+{
+  "apps": [
+    { "id": "dice", "name": "Dice", "description": "Roll a die with a tap.", "version": 1, "folder": "dice", "files": ["manifest.json", "watch.js", "phone.html"] },
+    { "id": "tally", "name": "Tally", "description": "Count anything. Swipe down to undo.", "version": 1, "folder": "tally", "files": ["manifest.json", "watch.js"] },
+    { "id": "breathe", "name": "Breathe", "description": "A slow breathing guide with gentle taps.", "version": 1, "folder": "breathe", "files": ["manifest.json", "watch.js"] },
+    { "id": "coin-flip", "name": "Coin flip", "description": "Heads or tails.", "version": 1, "folder": "coin-flip", "files": ["manifest.json", "watch.js"] },
+    { "id": "reaction", "name": "Reaction", "description": "Tap as soon as the watch buzzes.", "version": 1, "folder": "reaction", "files": ["manifest.json", "watch.js"] },
+    { "id": "big-digits", "name": "Big digits", "description": "A watch face with large hours and minutes.", "version": 1, "folder": "big-digits", "files": ["manifest.json", "watch.js"] },
+    { "id": "steps-ring", "name": "Steps ring", "description": "A watch face that fills a ring toward 8,000 steps.", "version": 1, "folder": "steps-ring", "files": ["manifest.json", "watch.js"] }
+  ]
+}

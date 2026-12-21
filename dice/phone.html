@@ -1,0 +1,16 @@
+<style>
+    body { background: #000; color: #fff; font-family: sans-serif; text-align: center; }
+    #rolls { color: #2bd576; font-size: 24px; }
+</style>
+<h2>Rolls on the watch</h2>
+<p id="rolls">None yet</p>
+<script>
+    const rolls = JSON.parse(watch.storage.get("rolls") || "[]");
+    const show = () => document.getElementById("rolls").textContent = rolls.length ? rolls.join(", ") : "None yet";
+    watch.onMessage((roll) => {
+        rolls.push(roll);
+        watch.storage.set("rolls", JSON.stringify(rolls.slice(-20)));
+        show();
+    });
+    show();
+</script>

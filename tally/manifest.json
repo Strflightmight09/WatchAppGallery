@@ -1,0 +1,8 @@
+{
+  "id": "tally",
+  "name": "Tally",
+  "version": 1,
+  "type": "app",
+  "permissions": [],
+  "sdkVersion": 1
+}
