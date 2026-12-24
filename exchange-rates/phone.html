@@ -1,0 +1,93 @@
+<style>
+  body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
+  h1 { font-size: 22px; margin: 4px 0 12px; }
+  label { display: block; color: #9a9a9a; font-size: 14px; margin-top: 12px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; }
+  button { margin-top: 12px; padding: 10px 18px; border: none; border-radius: 20px; background: #5ab0ff; color: #08101a; font-size: 15px; font-weight: bold; }
+  table { margin-top: 16px; border-collapse: collapse; }
+  td { padding: 6px 12px 6px 0; font-size: 15px; }
+  p { color: #9a9a9a; font-size: 14px; }
+</style>
+<h1>Exchange Rates</h1>
+<label for="home">Home currency</label>
+<input id="home" maxlength="3">
+<label for="codes">Currencies to show, with commas</label>
+<input id="codes">
+<button id="save">Save and refresh</button>
+<p id="status"></p>
+<table id="table"></table>
+<script>
+  const MAXIMUM_CURRENCIES = 6;
+  const REFRESH_HOURS = 6;
+  const homeInput = document.getElementById("home");
+  const codesInput = document.getElementById("codes");
+  const status = document.getElementById("status");
+  const table = document.getElementById("table");
+
+  function readCodes() {
+    return (watch.storage.get("codes") || "USD,EUR,GBP").split(",").map(code => code.trim().toUpperCase()).filter(code => /^[A-Z]{3}$/.test(code)).slice(0, MAXIMUM_CURRENCIES);
+  }
+
+  function readHome() {
+    const home = (watch.storage.get("home") || "ILS").trim().toUpperCase();
+    return /^[A-Z]{3}$/.test(home) ? home : "ILS";
+  }
+
+  function showTable(data) {
+    table.innerHTML = "";
+    data.rates.forEach(rate => {
+      const row = table.insertRow();
+      row.insertCell().textContent = "1 " + rate.code;
+      row.insertCell().textContent = rate.value.toFixed(4) + " " + data.home;
+    });
+  }
+
+  // The watch takes messages of up to 192 bytes, so rates go as "ILS|USD:3.612|EUR:3.905".
+  function toMessage(data) {
+    return [data.home].concat(data.rates.map(rate => rate.code + ":" + rate.value)).join("|");
+  }
+
+  // The rates say how much of each currency one unit of the home currency buys, so each is turned around.
+  async function refresh(isForced) {
+    const home = readHome();
+    const fetchedAt = Number(watch.storage.get("fetchedAt") || "0");
+    const saved = watch.storage.get("rates");
+    if (!isForced && saved && Date.now() - fetchedAt < REFRESH_HOURS * 3600 * 1000) {
+      showTable(JSON.parse(saved));
+      watch.send(toMessage(JSON.parse(saved)));
+      status.textContent = "Rates from " + new Date(fetchedAt).toLocaleString() + ".";
+      return;
+    }
+    status.textContent = "Getting the rates...";
+    try {
+      const answer = await watch.fetch("https://open.er-api.com/v6/latest/" + home);
+      const result = JSON.parse(answer.text);
+      if (answer.status !== 200 || result.result !== "success")
+        throw new Error("no rates");
+      const rates = readCodes().filter(code => result.rates[code]).map(code => ({ code, value: 1 / result.rates[code] }));
+      const data = JSON.stringify({ home, rates: rates.map(rate => ({ code: rate.code, value: Number(rate.value.toPrecision(4)) })) });
+      watch.storage.set("rates", data);
+      watch.storage.set("fetchedAt", String(Date.now()));
+      showTable(JSON.parse(data));
+      status.textContent = watch.send(toMessage(JSON.parse(data))) ? "Sent to the watch." : "Saved here. They'll reach the watch when it's connected and the app is open.";
+    } catch (problem) {
+      status.textContent = "Couldn't get the rates. Check the internet connection and the currency codes.";
+    }
+  }
+
+  homeInput.value = readHome();
+  codesInput.value = readCodes().join(", ");
+  document.getElementById("save").addEventListener("click", () => {
+    watch.storage.set("home", homeInput.value);
+    watch.storage.set("codes", codesInput.value);
+    refresh(true);
+  });
+  watch.onMessage(message => {
+    if (message === "refresh" && !watch.background)
+      refresh(false);
+  });
+  if (watch.background)
+    setTimeout(() => refresh(false).then(() => watch.done()), 0);
+  else
+    refresh(false);
+</script>
