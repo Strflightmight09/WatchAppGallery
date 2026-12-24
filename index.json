@@ -6,6 +6,13 @@
     { "id": "coin-flip", "name": "Coin flip", "description": "Heads or tails.", "version": 1, "folder": "coin-flip", "files": ["manifest.json", "watch.js"] },
     { "id": "reaction", "name": "Reaction", "description": "Tap as soon as the watch buzzes.", "version": 1, "folder": "reaction", "files": ["manifest.json", "watch.js"] },
     { "id": "big-digits", "name": "Big digits", "description": "A watch face with large hours and minutes.", "version": 1, "folder": "big-digits", "files": ["manifest.json", "watch.js"] },
-    { "id": "steps-ring", "name": "Steps ring", "description": "A watch face that fills a ring toward 8,000 steps.", "version": 1, "folder": "steps-ring", "files": ["manifest.json", "watch.js"] }
+    { "id": "steps-ring", "name": "Steps ring", "description": "A watch face that fills a ring toward 8,000 steps.", "version": 1, "folder": "steps-ring", "files": ["manifest.json", "watch.js"] },
+    { "id": "pomodoro", "name": "Pomodoro", "description": "Focus for 25 minutes, then rest for 5.", "version": 1, "folder": "pomodoro", "files": ["manifest.json", "watch.js"] },
+    { "id": "calculator", "name": "Calculator", "description": "Add, subtract, multiply and divide.", "version": 1, "folder": "calculator", "files": ["manifest.json", "watch.js"] },
+    { "id": "intervals", "name": "Intervals", "description": "Rounds of work and rest for a workout.", "version": 1, "folder": "intervals", "files": ["manifest.json", "watch.js"] },
+    { "id": "flashcards", "name": "Flashcards", "description": "Study cards you write on the phone.", "version": 1, "folder": "flashcards", "files": ["manifest.json", "watch.js", "phone.html"] },
+    { "id": "simon", "name": "Simon", "description": "Watch the moves, then swipe them back.", "version": 1, "folder": "simon", "files": ["manifest.json", "watch.js"] },
+    { "id": "word-clock", "name": "Word clock", "description": "A watch face that tells the time in words.", "version": 1, "folder": "word-clock", "files": ["manifest.json", "watch.js"] },
+    { "id": "ring-clock", "name": "Ring clock", "description": "A watch face with rings for the hours and minutes.", "version": 1, "folder": "ring-clock", "files": ["manifest.json", "watch.js"] }
   ]
 }

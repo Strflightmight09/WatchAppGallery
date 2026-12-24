@@ -1,0 +1,49 @@
+<style>
+  body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
+  textarea { width: 100%; height: 220px; box-sizing: border-box; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; padding: 12px; font-size: 15px; }
+  button { margin-top: 12px; padding: 12px 20px; border: none; border-radius: 20px; background: #2bd576; color: #08140d; font-size: 15px; font-weight: bold; }
+  p { color: #9a9a9a; font-size: 14px; }
+</style>
+<p>One card per line, front and back with a | between them, like <b>Bonjour | Hello</b>. Each side fits on the watch up to 18 characters, and the cards together up to about 2 KB.</p>
+<textarea id="cards" placeholder="Bonjour | Hello"></textarea>
+<button id="send">Send to watch</button>
+<p id="status"></p>
+<script>
+  const MAXIMUM_SIDE = 18;
+  const area = document.getElementById("cards");
+  const status = document.getElementById("status");
+  area.value = watch.storage.get("cards") || "";
+
+  function readCards() {
+    return area.value.split("\n")
+      .map(line => line.split("|").map(side => side.trim().slice(0, MAXIMUM_SIDE)))
+      .filter(sides => sides.length === 2 && sides[0] && sides[1]);
+  }
+
+  document.getElementById("send").onclick = () => {
+    watch.storage.set("cards", area.value);
+    const cards = readCards();
+    if (JSON.stringify(cards).length > 1900) {
+      status.textContent = "That's more than the watch can keep. Try fewer or shorter cards.";
+      return;
+    }
+    const messages = ["start", ...cards.map(card => JSON.stringify(card)), "end"];
+    let sent = 0;
+    const sendNext = () => {
+      if (sent === messages.length) return;
+      if (!watch.send(messages[sent])) {
+        status.textContent = "The watch isn't connected.";
+        return;
+      }
+      sent++;
+      setTimeout(sendNext, 80);
+    };
+    status.textContent = "Sending " + cards.length + " cards...";
+    sendNext();
+  };
+
+  watch.onMessage(message => {
+    if (message.startsWith("saved "))
+      status.textContent = "The watch has " + message.slice(6) + " cards.";
+  });
+</script>
