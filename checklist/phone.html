@@ -1,0 +1,79 @@
+<style>
+  body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
+  h1 { font-size: 22px; margin: 4px 0 12px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 220px; padding: 10px; font-size: 16px; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; }
+  button { margin: 12px 8px 0 0; padding: 10px 18px; border: none; border-radius: 20px; background: #5ab0ff; color: #08101a; font-size: 15px; font-weight: bold; }
+  button.quiet { background: #2a2a2a; color: #e8e8e8; font-weight: normal; }
+  p { color: #9a9a9a; font-size: 14px; }
+</style>
+<h1>Checklist</h1>
+<p>One item per line. Put "x " in front of an item that's done. Ticks on the watch come back here.</p>
+<textarea id="items"></textarea>
+<button id="save">Send to the watch</button>
+<button id="clear" class="quiet">Remove done items</button>
+<p id="status"></p>
+<script>
+  const MAXIMUM_ITEMS = 20;
+  const MAXIMUM_TEXT = 30;
+  const box = document.getElementById("items");
+  const status = document.getElementById("status");
+
+  // The watch's font shows plain ASCII, and each message to it holds at most 192 bytes.
+  function toPlain(text) {
+    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").trim();
+  }
+
+  function readItems() {
+    return JSON.parse(watch.storage.get("items") || "[]");
+  }
+
+  function fromBox() {
+    return box.value.split("\n").map(line => line.trim()).filter(line => line).slice(0, MAXIMUM_ITEMS).map(line => {
+      const done = /^x\s/i.test(line);
+      return { done, text: toPlain(done ? line.slice(2) : line.replace(/^-\s/, "")).slice(0, MAXIMUM_TEXT) };
+    }).filter(item => item.text);
+  }
+
+  function toBox(items) {
+    box.value = items.map(item => (item.done ? "x " : "") + item.text).join("\n");
+  }
+
+  // Each message to the watch holds at most 192 bytes, so the list goes one item at a time.
+  function sendToWatch(items) {
+    if (items.length === 0)
+      return watch.send({ index: 0, count: 0 });
+    let sent = true;
+    items.forEach((item, index) => {
+      sent = watch.send({ index, count: items.length, done: item.done, text: item.text }) && sent;
+    });
+    return sent;
+  }
+
+  function save(items) {
+    watch.storage.set("items", JSON.stringify(items));
+    toBox(items);
+    status.textContent = sendToWatch(items) ? "Sent to the watch." : "Saved. It reaches the watch when it's connected and the app opens.";
+  }
+
+  document.getElementById("save").onclick = () => save(fromBox());
+  document.getElementById("clear").onclick = () => save(readItems().filter(item => !item.done));
+
+  // The watch asks for the list when the app opens, and sends each tick.
+  watch.onMessage(message => {
+    const tick = JSON.parse(message);
+    const items = readItems();
+    if (tick.ask)
+      sendToWatch(items);
+    else if (items[tick.index]) {
+      items[tick.index].done = tick.done;
+      watch.storage.set("items", JSON.stringify(items));
+      toBox(items);
+    }
+    if (watch.background)
+      watch.done();
+  });
+
+  toBox(readItems());
+  if (watch.backgroundReason === "timer")
+    watch.done();
+</script>
