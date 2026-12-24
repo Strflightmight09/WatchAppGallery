@@ -1,7 +1,7 @@
 {
   "id": "top-stories",
   "name": "Top Stories",
-  "version": 2,
+  "version": 3,
   "type": "app",
   "permissions": [
     "internet",

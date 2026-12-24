@@ -58,5 +58,7 @@
     if (message === "refresh")
       refresh();
   });
-  refresh();
+  // A run for a message refreshes from onMessage, so it doesn't fetch twice.
+  if (watch.backgroundReason !== "message")
+    refresh();
 </script>
