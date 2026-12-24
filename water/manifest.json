@@ -1,0 +1,8 @@
+{
+  "id": "water",
+  "name": "Water",
+  "version": 1,
+  "type": "app",
+  "permissions": ["watchTabCard"],
+  "sdkVersion": 1
+}

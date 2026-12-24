@@ -1,0 +1,8 @@
+{
+  "id": "reminder",
+  "name": "Reminder",
+  "version": 1,
+  "type": "app",
+  "permissions": ["backgroundTimers"],
+  "sdkVersion": 1
+}

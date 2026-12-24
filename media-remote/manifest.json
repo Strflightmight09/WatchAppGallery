@@ -1,0 +1,8 @@
+{
+  "id": "media-remote",
+  "name": "Media Remote",
+  "version": 1,
+  "type": "app",
+  "permissions": ["media"],
+  "sdkVersion": 1
+}

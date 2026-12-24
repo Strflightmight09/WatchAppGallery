@@ -1,11 +1,12 @@
-// 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted.
+// 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted. A running period
+// keeps going after the app closes, and the watch rings when it ends.
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
 const FOCUS_COLOR = "#2bd576";
 const BREAK_COLOR = "#5ab0ff";
 
-let isFocus = true;
-let secondsLeft = FOCUS_MINUTES * 60;
+let isFocus = storage.get("isFocus") !== "false";
+let secondsLeft = totalSeconds();
 let ticker = null;
 let ring = null;
 let time = null;
@@ -34,30 +35,49 @@ function render() {
     ui.button(ticker === null ? "Start" : "Pause", {y: 188, width: 100, height: 40}, toggle);
 }
 
+/** Runs the period on, and has the watch ring a second after it ends in case the app is closed by then. */
+function startTicking() {
+    const endsAt = Date.now() + secondsLeft * 1000;
+    storage.set("endsAt", String(endsAt));
+    storage.set("isFocus", String(isFocus));
+    timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, time for a break" : "Break is over, back to focus");
+    ticker = timers.every(1000, tick);
+}
+
 function stopTicking() {
     if (ticker !== null)
         timers.cancel(ticker);
     ticker = null;
+    storage.set("endsAt", "");
+    timers.cancelWake();
 }
 
 function tick() {
-    secondsLeft--;
+    const endsAt = Number(storage.get("endsAt") || "0");
+    secondsLeft = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
     if (secondsLeft > 0) {
         time.setText(format(secondsLeft));
         ring.setValue(secondsLeft);
         return;
     }
+    finishPeriod();
+}
+
+function finishPeriod() {
+    stopTicking();
     if (isFocus)
         storage.set("finished", String(finishedCount() + 1));
     haptics.pulse("double");
     isFocus = !isFocus;
     secondsLeft = totalSeconds();
+    storage.set("isFocus", String(isFocus));
+    startTicking();
     render();
 }
 
 function toggle() {
     if (ticker === null)
-        ticker = timers.every(1000, tick);
+        startTicking();
     else
         stopTicking();
     render();
@@ -69,7 +89,19 @@ touch.onSwipe(direction => {
     stopTicking();
     isFocus = true;
     secondsLeft = totalSeconds();
+    storage.set("isFocus", "true");
     render();
 });
 
-render();
+const savedEnd = Number(storage.get("endsAt") || "0");
+if (savedEnd > 0) {
+    secondsLeft = Math.max(0, Math.round((savedEnd - Date.now()) / 1000));
+    if (secondsLeft > 0) {
+        ticker = timers.every(1000, tick);
+        render();
+    } else {
+        finishPeriod();
+    }
+} else {
+    render();
+}
