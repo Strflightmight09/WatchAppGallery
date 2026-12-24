@@ -1,8 +1,11 @@
 {
   "id": "top-stories",
   "name": "Top Stories",
-  "version": 1,
+  "version": 2,
   "type": "app",
-  "permissions": ["internet"],
+  "permissions": [
+    "internet",
+    "backgroundPage"
+  ],
   "sdkVersion": 1
 }

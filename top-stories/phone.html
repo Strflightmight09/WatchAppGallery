@@ -49,6 +49,8 @@
     } catch (problem) {
       status.textContent = "Couldn't get the stories. Check the internet connection and try again.";
     }
+    if (watch.background)
+      watch.done();
   }
 
   document.getElementById("refresh").addEventListener("click", refresh);

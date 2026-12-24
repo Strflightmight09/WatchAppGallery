@@ -1,5 +1,5 @@
-// The top Hacker News stories, fetched by the app's phone page and kept on the watch. Open the page in the phone's
-// Custom tab, or open this app while the page is showing, to get the newest ones. Swipe down for the list again.
+// The top Hacker News stories, fetched by the app's phone page and kept on the watch. The phone refreshes them about
+// every half hour and whenever this app opens. Swipe down for the list again.
 const STORY_COUNT = 8;
 let titles = [];
 
