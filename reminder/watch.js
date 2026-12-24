@@ -28,14 +28,43 @@ function set() {
     const seconds = (hours * 60 + minutes) * 60;
     if (seconds === 0)
         return;
-    timers.wakeIn(seconds, "Reminder: " + describe() + " are up");
+    try {
+        timers.wakeIn(seconds, "Reminder: " + describe() + " are up");
+    } catch (error) {
+        showProblem(error.message);
+        return;
+    }
     storage.set("waitingUntil", String(Date.now() + seconds * 1000));
     haptics.pulse("double");
     render();
 }
 
+/** Says why the reminder couldn't be set, like the background timers permission being off on the phone. */
+function showProblem(message) {
+    ui.clear();
+    ui.label("Can't set it", {y: 60, size: "medium"});
+    toLines(message, 22).forEach((line, row) => ui.label(line, {y: 96 + row * 22, size: "small", color: "#9a9a9a"}));
+    ui.button("Back", {y: 184, width: 110, height: 40}, render);
+}
+
+/** Splits text at spaces into lines of at most width letters, three at most. */
+function toLines(text, width) {
+    const lines = [];
+    text.split(" ").forEach(word => {
+        const last = lines.length - 1;
+        if (last >= 0 && (lines[last] + " " + word).length <= width)
+            lines[last] += " " + word;
+        else
+            lines.push(word);
+    });
+    return lines.slice(0, 3);
+}
+
 function cancel() {
-    timers.cancelWake();
+    try {
+        timers.cancelWake();
+    } catch (error) {
+    }
     storage.set("waitingUntil", "");
     render();
 }

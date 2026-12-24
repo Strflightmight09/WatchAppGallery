@@ -34,7 +34,12 @@ function toLines(text, width, count) {
 }
 
 function showList() {
-    items = notifications.list();
+    try {
+        items = notifications.list();
+    } catch (error) {
+        showPermissionOff();
+        return;
+    }
     ui.clear();
     if (items.length === 0) {
         ui.label("All caught up", {y: 108, size: "medium"});
@@ -45,10 +50,20 @@ function showList() {
 
 function showItem(index) {
     const item = items[index];
+    if (!item)
+        return;
     ui.clear();
     ui.label(shorten(item.sender || item.app, 20), {y: 44, size: "medium"});
     ui.label(item.app + " - " + ago(item.time), {y: 68, size: "small", color: "#9a9a9a"});
     toLines(item.text, 22, 5).forEach((line, row) => ui.label(line, {y: 100 + row * 22, size: "small"}));
+}
+
+/** Shown when the user has switched this app's notifications permission off on the phone. */
+function showPermissionOff() {
+    ui.clear();
+    ui.label("Permission off", {y: 92, size: "medium"});
+    ui.label("Turn it on in the phone app,", {y: 124, size: "small", color: "#9a9a9a"});
+    ui.label("in this app's Permissions", {y: 144, size: "small", color: "#9a9a9a"});
 }
 
 touch.onSwipe(direction => {

@@ -13,14 +13,14 @@
 <button id="clear" class="quiet">Remove done items</button>
 <p id="status"></p>
 <script>
-  const MAXIMUM_ITEMS = 20;
+  const MAXIMUM_ITEMS = 12;
   const MAXIMUM_TEXT = 30;
   const box = document.getElementById("items");
   const status = document.getElementById("status");
 
-  // The watch's font shows plain ASCII, and each message to it holds at most 192 bytes.
+  // The watch's font shows plain ASCII and Hebrew letters, and its list shows 12 items.
   function toPlain(text) {
-    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").trim();
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").trim();
   }
 
   function readItems() {

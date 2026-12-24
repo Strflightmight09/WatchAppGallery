@@ -37,9 +37,21 @@
     return days === 0 ? "today" : days === 1 ? "tomorrow" : days < 0 ? -days + " days ago" : days + " days";
   }
 
-  // The watch's font shows plain ASCII, and the watch takes messages of up to 192 bytes.
+  // The watch's font shows plain ASCII and Hebrew letters, and the watch takes messages of up to 192 bytes, so each
+  // name is cut to 16 bytes (a Hebrew letter takes 2) and all six dates still fit in one message.
   function toPlain(text) {
-    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "/").trim();
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").replace(/\|/g, "/").trim();
+  }
+
+  function fitBytes(text, maximumBytes) {
+    const encoder = new TextEncoder();
+    let fitted = "";
+    for (const character of text) {
+      if (encoder.encode(fitted + character).length > maximumBytes)
+        break;
+      fitted += character;
+    }
+    return fitted;
   }
 
   function share(events) {
@@ -49,7 +61,7 @@
       watch.card.show(next.name + ": " + describe(daysUntil(next.date)));
     else
       watch.card.clear();
-    return watch.send(events.map(event => toPlain(event.name).slice(0, 16) + "|" + event.date).join("\n"));
+    return watch.send(events.map(event => fitBytes(toPlain(event.name), 16) + "|" + event.date).join("\n"));
   }
 
   function show() {

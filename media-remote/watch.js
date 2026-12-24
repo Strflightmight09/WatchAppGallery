@@ -8,7 +8,13 @@ function shorten(text, length) {
 }
 
 function render() {
-    const playback = media.state();
+    let playback;
+    try {
+        playback = media.state();
+    } catch (error) {
+        showPermissionOff();
+        return;
+    }
     playButtonState = playback.state;
     ui.clear();
     ui.arc({radius: 112, value: playback.volume, max: 100, color: "#2bd576"});
@@ -22,9 +28,22 @@ function render() {
 }
 
 function send(control) {
-    media.control(control);
+    try {
+        media.control(control);
+    } catch (error) {
+        showPermissionOff();
+        return;
+    }
     haptics.pulse("short");
     timers.after(600, render);
+}
+
+/** Shown when the user has switched this app's media permission off on the phone. */
+function showPermissionOff() {
+    ui.clear();
+    ui.label("Permission off", {y: 92, size: "medium"});
+    ui.label("Turn it on in the phone app,", {y: 124, size: "small", color: "#9a9a9a"});
+    ui.label("in this app's Permissions", {y: 144, size: "small", color: "#9a9a9a"});
 }
 
 timers.every(3000, render);

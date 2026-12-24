@@ -35,12 +35,23 @@ function render() {
     ui.button(ticker === null ? "Start" : "Pause", {y: 188, width: 100, height: 40}, toggle);
 }
 
+/**
+ * Runs a wake-up call, which throws when the background timers permission is off or the watch has no clock yet. The
+ * timer still works then, just without a ring once the app is closed.
+ */
+function tryWake(call) {
+    try {
+        call();
+    } catch (error) {
+    }
+}
+
 /** Runs the period on, and has the watch ring a second after it ends in case the app is closed by then. */
 function startTicking() {
     const endsAt = Date.now() + secondsLeft * 1000;
     storage.set("endsAt", String(endsAt));
     storage.set("isFocus", String(isFocus));
-    timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, time for a break" : "Break is over, back to focus");
+    tryWake(() => timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, time for a break" : "Break is over, back to focus"));
     ticker = timers.every(1000, tick);
 }
 
@@ -49,7 +60,7 @@ function stopTicking() {
         timers.cancel(ticker);
     ticker = null;
     storage.set("endsAt", "");
-    timers.cancelWake();
+    tryWake(() => timers.cancelWake());
 }
 
 function tick() {
