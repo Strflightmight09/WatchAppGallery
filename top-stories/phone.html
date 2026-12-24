@@ -1,0 +1,60 @@
+<style>
+  body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
+  h1 { font-size: 22px; margin: 4px 0 12px; }
+  ol { padding-left: 22px; }
+  li { margin: 10px 0; font-size: 15px; line-height: 1.35; }
+  p { color: #9a9a9a; font-size: 14px; }
+  button { padding: 10px 18px; border: none; border-radius: 20px; background: #5ab0ff; color: #08101a; font-size: 15px; font-weight: bold; }
+</style>
+<h1>Top Stories</h1>
+<button id="refresh">Refresh</button>
+<p id="status"></p>
+<ol id="list"></ol>
+<script>
+  const STORY_COUNT = 8;
+  const API = "https://hacker-news.firebaseio.com/v0/";
+  const list = document.getElementById("list");
+  const status = document.getElementById("status");
+
+  // The watch's font shows plain ASCII, so other characters become their nearest plain form or are dropped.
+  function toPlain(text) {
+    return text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-")
+      .replace(/\u2026/g, "...").normalize("NFKD").replace(/[^\x20-\x7E]/g, "");
+  }
+
+  async function fetchJson(path) {
+    const answer = await watch.fetch(API + path);
+    if (answer.status !== 200)
+      throw new Error("status " + answer.status);
+    return JSON.parse(answer.text);
+  }
+
+  async function refresh() {
+    status.textContent = "Getting the newest stories...";
+    try {
+      const ids = (await fetchJson("topstories.json")).slice(0, STORY_COUNT);
+      const stories = await Promise.all(ids.map(id => fetchJson("item/" + id + ".json")));
+      const titles = stories.map(story => toPlain(story && story.title ? story.title : "(no title)"));
+      list.innerHTML = "";
+      titles.forEach(title => {
+        const item = document.createElement("li");
+        item.textContent = title;
+        list.appendChild(item);
+      });
+      let sent = true;
+      titles.forEach((title, index) => {
+        sent = watch.send({ index, count: titles.length, title: title.slice(0, 120) }) && sent;
+      });
+      status.textContent = sent ? "Sent to the watch." : "Saved here. They'll reach the watch when it's connected and the app is open.";
+    } catch (problem) {
+      status.textContent = "Couldn't get the stories. Check the internet connection and try again.";
+    }
+  }
+
+  document.getElementById("refresh").addEventListener("click", refresh);
+  watch.onMessage(message => {
+    if (message === "refresh")
+      refresh();
+  });
+  refresh();
+</script>

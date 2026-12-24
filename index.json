@@ -19,6 +19,7 @@
     { "id": "gesture-pad", "name": "Gesture Pad", "description": "Your phone screen gestures as a list, one tap each.", "version": 1, "folder": "gesture-pad", "files": ["manifest.json", "watch.js"] },
     { "id": "water", "name": "Water", "description": "Count glasses of water toward a daily goal. Its phone page shows today's count on the Watch tab.", "version": 1, "folder": "water", "files": ["manifest.json", "watch.js", "phone.html"] },
     { "id": "inbox", "name": "Inbox", "description": "Read your notifications on the watch, the whole message a tap away.", "version": 1, "folder": "inbox", "files": ["manifest.json", "watch.js"] },
-    { "id": "last-hour", "name": "Last Hour", "description": "Steps and heart rate over the last hour.", "version": 1, "folder": "last-hour", "files": ["manifest.json", "watch.js"] }
+    { "id": "last-hour", "name": "Last Hour", "description": "Steps and heart rate over the last hour.", "version": 1, "folder": "last-hour", "files": ["manifest.json", "watch.js"] },
+    { "id": "top-stories", "name": "Top Stories", "description": "The top Hacker News stories, fetched by its phone page.", "version": 1, "folder": "top-stories", "files": ["manifest.json", "watch.js", "phone.html"] }
   ]
 }

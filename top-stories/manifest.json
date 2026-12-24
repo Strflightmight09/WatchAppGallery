@@ -1,0 +1,8 @@
+{
+  "id": "top-stories",
+  "name": "Top Stories",
+  "version": 1,
+  "type": "app",
+  "permissions": ["internet"],
+  "sdkVersion": 1
+}
