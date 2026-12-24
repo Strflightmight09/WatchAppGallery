@@ -21,6 +21,7 @@
     { "id": "inbox", "name": "Inbox", "description": "Read your notifications on the watch, the whole message a tap away.", "version": 1, "folder": "inbox", "files": ["manifest.json", "watch.js"] },
     { "id": "last-hour", "name": "Last Hour", "description": "Steps and heart rate over the last hour.", "version": 1, "folder": "last-hour", "files": ["manifest.json", "watch.js"] },
     { "id": "top-stories", "name": "Top Stories", "description": "The top Hacker News stories, kept fresh by the phone.", "version": 3, "folder": "top-stories", "files": ["manifest.json", "watch.js", "phone.html"] },
-    { "id": "exchange-rates", "name": "Exchange Rates", "description": "Rates into your home currency, refreshed by the phone.", "version": 1, "folder": "exchange-rates", "files": ["manifest.json", "watch.js", "phone.html"] }
+    { "id": "exchange-rates", "name": "Exchange Rates", "description": "Rates into your home currency, refreshed by the phone.", "version": 1, "folder": "exchange-rates", "files": ["manifest.json", "watch.js", "phone.html"] },
+    { "id": "countdown", "name": "Countdown", "description": "Days until the dates you set, on the watch and the Watch tab.", "version": 1, "folder": "countdown", "files": ["manifest.json", "watch.js", "phone.html"] }
   ]
 }

@@ -1,0 +1,95 @@
+<style>
+  body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
+  h1 { font-size: 22px; margin: 4px 0 12px; }
+  label { display: block; color: #9a9a9a; font-size: 14px; margin-top: 12px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; }
+  button { margin-top: 12px; padding: 10px 18px; border: none; border-radius: 20px; background: #5ab0ff; color: #08101a; font-size: 15px; font-weight: bold; }
+  li { margin: 10px 0; font-size: 15px; }
+  li button { margin: 0 0 0 10px; padding: 4px 12px; background: #2a2a2a; color: #e8e8e8; font-weight: normal; }
+  p { color: #9a9a9a; font-size: 14px; }
+</style>
+<h1>Countdown</h1>
+<ul id="list"></ul>
+<label for="name">Name</label>
+<input id="name" maxlength="24">
+<label for="date">Date</label>
+<input id="date" type="date">
+<button id="add">Add</button>
+<p id="status"></p>
+<script>
+  const MAXIMUM_EVENTS = 6;
+  const list = document.getElementById("list");
+  const status = document.getElementById("status");
+
+  function readEvents() {
+    return JSON.parse(watch.storage.get("events") || "[]");
+  }
+
+  function daysUntil(date) {
+    const parts = date.split("-").map(Number);
+    const target = new Date(parts[0], parts[1] - 1, parts[2]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function describe(days) {
+    return days === 0 ? "today" : days === 1 ? "tomorrow" : days < 0 ? -days + " days ago" : days + " days";
+  }
+
+  // The watch's font shows plain ASCII, and the watch takes messages of up to 192 bytes.
+  function toPlain(text) {
+    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "/").trim();
+  }
+
+  function share(events) {
+    const upcoming = events.filter(event => daysUntil(event.date) >= 0);
+    const next = upcoming[0];
+    if (next)
+      watch.card.show(next.name + ": " + describe(daysUntil(next.date)));
+    else
+      watch.card.clear();
+    return watch.send(events.map(event => toPlain(event.name).slice(0, 16) + "|" + event.date).join("\n"));
+  }
+
+  function show() {
+    const events = readEvents().sort((a, b) => a.date.localeCompare(b.date));
+    list.innerHTML = "";
+    events.forEach((event, index) => {
+      const item = document.createElement("li");
+      item.textContent = event.name + ", " + describe(daysUntil(event.date));
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.onclick = () => {
+        const left = readEvents().filter(other => !(other.name === event.name && other.date === event.date));
+        watch.storage.set("events", JSON.stringify(left));
+        show();
+      };
+      item.appendChild(remove);
+      list.appendChild(item);
+    });
+    return share(events);
+  }
+
+  document.getElementById("add").onclick = () => {
+    const name = document.getElementById("name").value.trim();
+    const date = document.getElementById("date").value;
+    const events = readEvents();
+    if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      status.textContent = "Give the date a name and pick a day.";
+      return;
+    }
+    if (events.length >= MAXIMUM_EVENTS) {
+      status.textContent = "Countdown keeps up to " + MAXIMUM_EVENTS + " dates. Remove one first.";
+      return;
+    }
+    events.push({ name, date });
+    watch.storage.set("events", JSON.stringify(events));
+    status.textContent = show() ? "Saved, and sent to the watch." : "Saved. It reaches the watch next time it's connected and the app is open.";
+  };
+
+  // The half-hourly background run keeps the Watch tab card counting down after midnight.
+  show();
+  if (watch.background)
+    watch.done();
+</script>

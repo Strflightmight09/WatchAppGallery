@@ -1,0 +1,8 @@
+{
+  "id": "countdown",
+  "name": "Countdown",
+  "version": 1,
+  "type": "app",
+  "permissions": ["watchTabCard", "backgroundPage"],
+  "sdkVersion": 1
+}
