@@ -4,7 +4,7 @@ let artist = null;
 let playButtonState = null;
 
 function shorten(text, length) {
-    return text.length > length ? text.slice(0, length - 1) + "…" : text;
+    return text.length > length ? text.slice(0, length - 3) + "..." : text;
 }
 
 function render() {
