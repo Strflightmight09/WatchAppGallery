@@ -17,7 +17,7 @@
     { "id": "media-remote", "name": "Media Remote", "description": "Play, pause, skip and change the volume of what's playing on the phone.", "version": 1, "folder": "media-remote", "files": ["manifest.json", "watch.js"] },
     { "id": "reminder", "name": "Reminder", "description": "Pick a time on a wheel, and the watch rings you then, even with the app closed.", "version": 1, "folder": "reminder", "files": ["manifest.json", "watch.js"] },
     { "id": "gesture-pad", "name": "Gesture Pad", "description": "Your phone screen gestures as a list, one tap each.", "version": 1, "folder": "gesture-pad", "files": ["manifest.json", "watch.js"] },
-    { "id": "water", "name": "Water", "description": "Count glasses of water toward a daily goal. Its phone page shows today's count on the Watch tab.", "version": 1, "folder": "water", "files": ["manifest.json", "watch.js", "phone.html"] },
+    { "id": "water", "name": "Water", "description": "Count glasses of water toward a daily goal. The phone keeps today's count on the Watch tab.", "version": 2, "folder": "water", "files": ["manifest.json", "watch.js", "phone.html"] },
     { "id": "inbox", "name": "Inbox", "description": "Read your notifications on the watch, the whole message a tap away.", "version": 1, "folder": "inbox", "files": ["manifest.json", "watch.js"] },
     { "id": "last-hour", "name": "Last Hour", "description": "Steps and heart rate over the last hour.", "version": 1, "folder": "last-hour", "files": ["manifest.json", "watch.js"] },
     { "id": "top-stories", "name": "Top Stories", "description": "The top Hacker News stories, kept fresh by the phone.", "version": 2, "folder": "top-stories", "files": ["manifest.json", "watch.js", "phone.html"] },

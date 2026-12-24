@@ -37,6 +37,8 @@
     watch.storage.set("day", update.day);
     watch.storage.set("count", String(update.count));
     show();
+    if (watch.background)
+      watch.done();
   });
 
   document.getElementById("save").onclick = () => {
@@ -51,4 +53,7 @@
   };
 
   show();
+  // A run every half hour with no message keeps the card right after midnight; a run for a message ends once it's in.
+  if (watch.backgroundReason === "timer")
+    watch.done();
 </script>
