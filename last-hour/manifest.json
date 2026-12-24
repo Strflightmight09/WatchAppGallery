@@ -1,0 +1,8 @@
+{
+  "id": "last-hour",
+  "name": "Last Hour",
+  "version": 1,
+  "type": "app",
+  "permissions": ["healthHistory"],
+  "sdkVersion": 1
+}

@@ -1,0 +1,8 @@
+{
+  "id": "inbox",
+  "name": "Inbox",
+  "version": 1,
+  "type": "app",
+  "permissions": ["notifications"],
+  "sdkVersion": 1
+}
