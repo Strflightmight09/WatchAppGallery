@@ -100,11 +100,20 @@
     }
     events.push({ name, date });
     watch.storage.set("events", JSON.stringify(events));
-    status.textContent = show() ? "Saved, and sent to the watch." : "Saved. It reaches the watch next time it's connected and the app is open.";
+    status.textContent = show() ? "Saved. Countdown on the watch shows it now if it's open, or when it opens next." : "Saved. It reaches the watch the next time Countdown opens there while the phone is connected.";
   };
+
+  // The watch asks for the dates each time Countdown opens there; a run for that ask ends once they're sent.
+  watch.onMessage(message => {
+    if (message !== "ask")
+      return;
+    show();
+    if (watch.background)
+      watch.done();
+  });
 
   // The half-hourly background run keeps the Watch tab card counting down after midnight.
   show();
-  if (watch.background)
+  if (watch.background && watch.backgroundReason !== "message")
     watch.done();
 </script>

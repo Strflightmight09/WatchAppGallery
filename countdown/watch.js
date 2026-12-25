@@ -62,6 +62,7 @@ function showEvent(index) {
     ui.label(event.date, {y: 176, size: "small", color: "#9a9a9a"});
 }
 
+/** The phone answers the ask sent on opening, since a message sent while the app was closed never arrives. */
 phone.onMessage(message => {
     storage.set("events", message);
     load();
@@ -75,3 +76,4 @@ touch.onSwipe(direction => {
 
 load();
 showList();
+phone.send("ask");

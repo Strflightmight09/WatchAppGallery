@@ -14,11 +14,12 @@ function shorten(text, length) {
 
 /**
  * Cuts a message into lines short enough for the watch, since labels don't wrap. A word longer than a line, like a
- * link, is cut into pieces that each fit.
+ * link, is cut into pieces that each fit. A conversation's messages come joined by line breaks, which count as spaces
+ * here, since a label would draw a break as a second row over the next label.
  */
 function toLines(text, width, count) {
     const words = [];
-    text.split(" ").forEach(word => {
+    text.split(/\s+/).filter(Boolean).forEach(word => {
         for (let start = 0; start < word.length; start += width)
             words.push(word.slice(start, start + width));
     });

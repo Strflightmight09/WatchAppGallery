@@ -46,9 +46,15 @@ phone.onMessage(message => {
     if (message === "end") {
         if (incoming === null)
             return;
-        cards = incoming;
+        const received = incoming;
         incoming = null;
-        storage.set("cards", JSON.stringify(cards));
+        try {
+            storage.set("cards", JSON.stringify(received));
+        } catch (error) {
+            phone.send("full");
+            return;
+        }
+        cards = received;
         index = 0;
         isFlipped = false;
         render();

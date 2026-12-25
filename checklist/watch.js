@@ -24,8 +24,6 @@ function show() {
         ui.label("in the Custom tab", {y: 150, size: "small", color: "#9a9a9a"});
         return;
     }
-    const left = items.filter(item => !item.done).length;
-    ui.label(left === 0 ? "All done" : left + " left", {y: 24, size: "small", color: "#9a9a9a"});
     ui.list(items.map(item => (item.done ? "[x] " : "[ ] ") + shorten(item.text, 20)), toggle);
 }
 

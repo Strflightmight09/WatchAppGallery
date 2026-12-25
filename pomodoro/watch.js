@@ -1,5 +1,6 @@
 // 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted. A running period
-// keeps going after the app closes, and the watch rings when it ends; a paused one keeps its time left.
+// keeps going after the app closes, and the watch rings when it ends; the next period then waits for Start, since a
+// closed app can't set the next ring. A paused one keeps its time left.
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
 const FOCUS_COLOR = "#2bd576";
@@ -10,7 +11,7 @@ let secondsLeft = Number(storage.get("pausedSecondsLeft") || "0") || totalSecond
 let ticker = null;
 let ring = null;
 let time = null;
-let ringNote = "";
+let ringNote = storage.get("endsAt") && storage.get("ringFailed") === "true" ? "No ring once closed" : "";
 
 function totalSeconds() {
     return (isFocus ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
@@ -45,11 +46,12 @@ function render() {
  */
 function setRing() {
     try {
-        timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, time for a break" : "Break is over, back to focus");
+        timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, open to start a break" : "Break is over, open to focus");
         ringNote = "";
     } catch (error) {
         ringNote = "No ring once closed";
     }
+    storage.set("ringFailed", String(ringNote !== ""));
 }
 
 /** Runs the period on until the given time, now plus the time left unless it says otherwise. */
@@ -100,15 +102,12 @@ function finishPeriod() {
 }
 
 /**
- * A period that ended while the app was closed rang then, and the next one began right away, so it is counted from
- * then. If that one is over too, it waits for Start with its full time.
+ * A period that ended while the app was closed rang then. Its focus counts, and the next period waits for Start with
+ * its full time.
  */
-function resumeAfterClosed(endedAt) {
+function resumeAfterClosed() {
     storage.set("endsAt", "");
     switchPeriod();
-    const nextEnd = endedAt + totalSeconds() * 1000;
-    if (nextEnd > Date.now())
-        startTicking(nextEnd);
     render();
 }
 
@@ -140,7 +139,7 @@ if (savedEnd > Date.now()) {
     ticker = timers.every(1000, tick);
     render();
 } else if (savedEnd > 0) {
-    resumeAfterClosed(savedEnd);
+    resumeAfterClosed();
 } else {
     render();
 }

@@ -20,11 +20,11 @@ function render() {
     ui.arc({radius: 112, value: playback.volume, max: 100, color: "#2bd576"});
     title = ui.label(playback.state === "nothing" ? "Nothing playing" : shorten(playback.title || "Unknown", 18), {y: 66, size: "medium"});
     artist = ui.label(shorten(playback.artist || playback.app || "", 22), {y: 92, size: "small", color: "#9a9a9a"});
-    ui.button("<<", {x: 28, y: 122, width: 56, height: 44}, () => send("previous"));
-    ui.button(playback.state === "playing" ? "||" : ">", {x: 92, y: 122, width: 56, height: 44}, () => send(playButtonState === "playing" ? "pause" : "play"));
-    ui.button(">>", {x: 156, y: 122, width: 56, height: 44}, () => send("next"));
-    ui.button("-", {x: 60, y: 176, width: 56, height: 36}, () => send("volumeDown"));
-    ui.button("+", {x: 124, y: 176, width: 56, height: 36}, () => send("volumeUp"));
+    ui.button("<<", {x: 56, y: 122, width: 56, height: 44}, () => send("previous"));
+    ui.button(playback.state === "playing" ? "||" : ">", {x: 120, y: 122, width: 56, height: 44}, () => send(playButtonState === "playing" ? "pause" : "play"));
+    ui.button(">>", {x: 184, y: 122, width: 56, height: 44}, () => send("next"));
+    ui.button("-", {x: 88, y: 176, width: 56, height: 36}, () => send("volumeDown"));
+    ui.button("+", {x: 152, y: 176, width: 56, height: 36}, () => send("volumeUp"));
 }
 
 function send(control) {

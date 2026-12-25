@@ -27,10 +27,11 @@ function apply(left, operator, right) {
     return right;
 }
 
+/** Rounded to 8 decimals, except a number too large for that, which is shown as it is. */
 function format(value) {
     if (!isFinite(value))
         return "Error";
-    return String(Math.round(value * 1e8) / 1e8);
+    return Math.abs(value) >= 1e8 ? String(value) : String(Math.round(value * 1e8) / 1e8);
 }
 
 function press(key) {

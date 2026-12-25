@@ -17,7 +17,10 @@ function startTodayIfNew() {
         count = 0;
 }
 
-/** The goal goes along, so the phone page can send a goal changed while the watch was away. */
+/**
+ * The goal goes along, so the phone page can send a goal changed while the watch app was closed. The same message goes
+ * when the app opens, since a goal sent while it was closed never arrives.
+ */
 function save() {
     storage.set("day", today());
     storage.set("count", String(count));
@@ -60,3 +63,4 @@ phone.onMessage(message => {
 
 load();
 render();
+phone.send({day: today(), count: count, goal: goal});
