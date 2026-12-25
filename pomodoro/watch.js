@@ -1,12 +1,12 @@
 // 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted. A running period
-// keeps going after the app closes, and the watch rings when it ends.
+// keeps going after the app closes, and the watch rings when it ends; a paused one keeps its time left.
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
 const FOCUS_COLOR = "#2bd576";
 const BREAK_COLOR = "#5ab0ff";
 
 let isFocus = storage.get("isFocus") !== "false";
-let secondsLeft = totalSeconds();
+let secondsLeft = Number(storage.get("pausedSecondsLeft") || "0") || totalSeconds();
 let ticker = null;
 let ring = null;
 let time = null;
@@ -50,6 +50,7 @@ function tryWake(call) {
 function startTicking() {
     const endsAt = Date.now() + secondsLeft * 1000;
     storage.set("endsAt", String(endsAt));
+    storage.set("pausedSecondsLeft", "");
     storage.set("isFocus", String(isFocus));
     tryWake(() => timers.wakeIn(secondsLeft + 1, isFocus ? "Focus is over, time for a break" : "Break is over, back to focus"));
     ticker = timers.every(1000, tick);
@@ -86,11 +87,14 @@ function finishPeriod() {
     render();
 }
 
+/** A paused period keeps its time left, also once the app is closed and opened again. */
 function toggle() {
     if (ticker === null)
         startTicking();
-    else
+    else {
         stopTicking();
+        storage.set("pausedSecondsLeft", String(secondsLeft));
+    }
     render();
 }
 
@@ -101,6 +105,7 @@ touch.onSwipe(direction => {
     isFocus = true;
     secondsLeft = totalSeconds();
     storage.set("isFocus", "true");
+    storage.set("pausedSecondsLeft", "");
     render();
 });
 
