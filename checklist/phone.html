@@ -13,22 +13,24 @@
 <button id="clear" class="quiet">Remove done items</button>
 <p id="status"></p>
 <script>
-  const MAXIMUM_ITEMS = 20;
+  const MAXIMUM_ITEMS = 12;
   const MAXIMUM_TEXT = 30;
   const box = document.getElementById("items");
   const status = document.getElementById("status");
 
-  // The watch's font shows plain ASCII, and each message to it holds at most 192 bytes.
+  // The watch's font shows plain ASCII and Hebrew letters, and its list shows 12 items.
   function toPlain(text) {
-    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").trim();
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").trim();
   }
 
+  // A list saved by an older version could hold more items than the watch shows, so it is cut to fit.
   function readItems() {
-    return JSON.parse(watch.storage.get("items") || "[]");
+    return JSON.parse(watch.storage.get("items") || "[]").slice(0, MAXIMUM_ITEMS);
   }
 
+  // Lines that hold nothing the watch can show are left out first, so they don't take an item's place.
   function fromBox() {
-    return box.value.split("\n").map(line => line.trim()).filter(line => line).slice(0, MAXIMUM_ITEMS).map(line => {
+    return box.value.split("\n").map(line => line.trim()).filter(line => line).map(line => {
       const done = /^x\s/i.test(line);
       return { done, text: toPlain(done ? line.slice(2) : line.replace(/^-\s/, "")).slice(0, MAXIMUM_TEXT) };
     }).filter(item => item.text);
@@ -50,9 +52,16 @@
   }
 
   function save(items) {
-    watch.storage.set("items", JSON.stringify(items));
-    toBox(items);
-    status.textContent = sendToWatch(items) ? "Sent to the watch." : "Saved. It reaches the watch when it's connected and the app opens.";
+    const kept = items.slice(0, MAXIMUM_ITEMS);
+    watch.storage.set("items", JSON.stringify(kept));
+    const sent = sendToWatch(kept);
+    if (kept.length < items.length) {
+      status.textContent = "The watch shows " + MAXIMUM_ITEMS + " items, so the last " + (items.length - kept.length) +
+        " stay here in the box and weren't saved. " + (sent ? "The first " + MAXIMUM_ITEMS + " went to the watch." : "The first " + MAXIMUM_ITEMS + " reach the watch when it's connected and the app opens.");
+      return;
+    }
+    toBox(kept);
+    status.textContent = sent ? "Sent to the watch." : "Saved. It reaches the watch when it's connected and the app opens.";
   }
 
   document.getElementById("save").onclick = () => save(fromBox());

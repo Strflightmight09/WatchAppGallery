@@ -37,9 +37,24 @@
     return days === 0 ? "today" : days === 1 ? "tomorrow" : days < 0 ? -days + " days ago" : days + " days";
   }
 
-  // The watch's font shows plain ASCII, and the watch takes messages of up to 192 bytes.
+  // The watch's font shows plain ASCII and Hebrew letters, and the watch takes messages of up to 192 bytes, so each
+  // name is cut to 16 bytes (a Hebrew letter takes 2) and all six dates still fit in one message. A name with none of
+  // those letters, like one of only emoji, shows on the watch as this.
+  const NAME_FOR_THE_WATCH = "Date";
+
   function toPlain(text) {
-    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "/").trim();
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").replace(/\|/g, "/").trim();
+  }
+
+  function fitBytes(text, maximumBytes) {
+    const encoder = new TextEncoder();
+    let fitted = "";
+    for (const character of text) {
+      if (encoder.encode(fitted + character).length > maximumBytes)
+        break;
+      fitted += character;
+    }
+    return fitted;
   }
 
   function share(events) {
@@ -49,7 +64,7 @@
       watch.card.show(next.name + ": " + describe(daysUntil(next.date)));
     else
       watch.card.clear();
-    return watch.send(events.map(event => toPlain(event.name).slice(0, 16) + "|" + event.date).join("\n"));
+    return watch.send(events.map(event => fitBytes(toPlain(event.name) || NAME_FOR_THE_WATCH, 16) + "|" + event.date).join("\n"));
   }
 
   function show() {
@@ -85,11 +100,20 @@
     }
     events.push({ name, date });
     watch.storage.set("events", JSON.stringify(events));
-    status.textContent = show() ? "Saved, and sent to the watch." : "Saved. It reaches the watch next time it's connected and the app is open.";
+    status.textContent = show() ? "Saved. Countdown on the watch shows it now if it's open, or when it opens next." : "Saved. It reaches the watch the next time Countdown opens there while the phone is connected.";
   };
+
+  // The watch asks for the dates each time Countdown opens there; a run for that ask ends once they're sent.
+  watch.onMessage(message => {
+    if (message !== "ask")
+      return;
+    show();
+    if (watch.background)
+      watch.done();
+  });
 
   // The half-hourly background run keeps the Watch tab card counting down after midnight.
   show();
-  if (watch.background)
+  if (watch.background && watch.backgroundReason !== "message")
     watch.done();
 </script>

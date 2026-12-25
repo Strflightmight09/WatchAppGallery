@@ -1,7 +1,7 @@
 {
   "id": "water",
   "name": "Water",
-  "version": 2,
+  "version": 5,
   "type": "app",
   "permissions": [
     "watchTabCard",

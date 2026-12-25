@@ -1,6 +1,12 @@
 // Steps and heart rate over the last hour, from the watch's five-minute health records.
 function render() {
-    const records = health.records(Date.now() - 60 * 60 * 1000);
+    let records;
+    try {
+        records = health.records(Date.now() - 60 * 60 * 1000);
+    } catch (error) {
+        showPermissionOff();
+        return;
+    }
     ui.clear();
     if (records.length === 0) {
         ui.label("No records yet", {y: 100, size: "medium"});
@@ -20,6 +26,14 @@ function render() {
     } else {
         ui.label("No heart rate yet", {y: 160, size: "small", color: "#9a9a9a"});
     }
+}
+
+/** Shown when the user has switched this app's health history permission off on the phone. */
+function showPermissionOff() {
+    ui.clear();
+    ui.label("Permission off", {y: 92, size: "medium"});
+    ui.label("Turn it on in the phone app,", {y: 124, size: "small", color: "#9a9a9a"});
+    ui.label("in this app's Permissions", {y: 144, size: "small", color: "#9a9a9a"});
 }
 
 timers.every(60 * 1000, render);

@@ -1,7 +1,7 @@
 {
   "id": "intervals",
   "name": "Intervals",
-  "version": 1,
+  "version": 2,
   "type": "app",
   "permissions": [],
   "sdkVersion": 1
