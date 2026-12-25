@@ -60,6 +60,13 @@ function toLines(text, width) {
     return lines.slice(0, 3);
 }
 
+/** Counts the minutes left down while the app is open, so the number on the screen doesn't stay where it started. */
+function refreshWhileWaiting() {
+    const waiting = storage.get("waitingUntil");
+    if (waiting && Number(waiting) > Date.now() - 60000)
+        render();
+}
+
 function cancel() {
     try {
         timers.cancelWake();
@@ -70,3 +77,4 @@ function cancel() {
 }
 
 render();
+timers.every(30000, refreshWhileWaiting);
