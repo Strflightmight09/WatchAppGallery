@@ -38,7 +38,10 @@
   }
 
   // The watch's font shows plain ASCII and Hebrew letters, and the watch takes messages of up to 192 bytes, so each
-  // name is cut to 16 bytes (a Hebrew letter takes 2) and all six dates still fit in one message.
+  // name is cut to 16 bytes (a Hebrew letter takes 2) and all six dates still fit in one message. A name with none of
+  // those letters, like one of only emoji, shows on the watch as this.
+  const NAME_FOR_THE_WATCH = "Date";
+
   function toPlain(text) {
     return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").replace(/\|/g, "/").trim();
   }
@@ -61,7 +64,7 @@
       watch.card.show(next.name + ": " + describe(daysUntil(next.date)));
     else
       watch.card.clear();
-    return watch.send(events.map(event => fitBytes(toPlain(event.name), 16) + "|" + event.date).join("\n"));
+    return watch.send(events.map(event => fitBytes(toPlain(event.name) || NAME_FOR_THE_WATCH, 16) + "|" + event.date).join("\n"));
   }
 
   function show() {

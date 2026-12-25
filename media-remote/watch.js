@@ -35,7 +35,19 @@ function send(control) {
         return;
     }
     haptics.pulse("short");
-    timers.after(600, render);
+    showSoon();
+}
+
+let pendingRefresh = null;
+
+/** Shows the change once the phone has made it. Quick presses share one refresh, since apps have only a few timers. */
+function showSoon() {
+    if (pendingRefresh !== null)
+        timers.cancel(pendingRefresh);
+    pendingRefresh = timers.after(600, () => {
+        pendingRefresh = null;
+        render();
+    });
 }
 
 /** Shown when the user has switched this app's media permission off on the phone. */

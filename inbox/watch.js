@@ -12,16 +12,24 @@ function shorten(text, length) {
     return text.length > length ? text.slice(0, length - 3) + "..." : text;
 }
 
-/** Cuts a message into lines short enough for the watch, since labels don't wrap. */
+/**
+ * Cuts a message into lines short enough for the watch, since labels don't wrap. A word longer than a line, like a
+ * link, is cut into pieces that each fit.
+ */
 function toLines(text, width, count) {
+    const words = [];
+    text.split(" ").forEach(word => {
+        for (let start = 0; start < word.length; start += width)
+            words.push(word.slice(start, start + width));
+    });
     const lines = [];
     let line = "";
-    text.split(" ").forEach(word => {
-        if ((line + " " + word).trim().length > width) {
+    words.forEach(word => {
+        if (line && (line + " " + word).length > width) {
             lines.push(line);
             line = word;
         } else {
-            line = (line + " " + word).trim();
+            line = line ? line + " " + word : word;
         }
     });
     if (line)

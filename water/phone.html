@@ -51,7 +51,7 @@
       return;
     }
     watch.storage.set("goal", String(goal));
-    status.textContent = watch.send(String(goal)) ? "Saved, and sent to the watch." : "Saved. It reaches the watch the next time you add a glass there.";
+    status.textContent = watch.send(String(goal)) ? "Saved, and sent to the watch." : "Saved. It reaches the watch the next time the count changes there while the phone is connected.";
     show();
   };
 

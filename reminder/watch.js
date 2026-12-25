@@ -60,18 +60,21 @@ function toLines(text, width) {
     return lines.slice(0, 3);
 }
 
-/** Counts the minutes left down while the app is open, so the number on the screen doesn't stay where it started. */
+/**
+ * Counts the minutes left down while the app is open, so the number on the screen doesn't stay where it started. Once
+ * the time has passed the wheels come back once, and are left alone after that while they're turned.
+ */
 function refreshWhileWaiting() {
     const waiting = storage.get("waitingUntil");
-    if (waiting && Number(waiting) > Date.now() - 60000)
-        render();
+    if (!waiting)
+        return;
+    if (Number(waiting) <= Date.now())
+        storage.set("waitingUntil", "");
+    render();
 }
 
 function cancel() {
-    try {
-        timers.cancelWake();
-    } catch (error) {
-    }
+    timers.cancelWake();
     storage.set("waitingUntil", "");
     render();
 }

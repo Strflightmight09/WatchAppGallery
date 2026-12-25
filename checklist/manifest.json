@@ -1,7 +1,7 @@
 {
   "id": "checklist",
   "name": "Checklist",
-  "version": 2,
+  "version": 3,
   "type": "app",
   "permissions": ["backgroundPage"],
   "sdkVersion": 1
