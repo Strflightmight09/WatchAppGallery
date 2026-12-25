@@ -1,5 +1,6 @@
 // Days until the dates set on the app's phone page, soonest first. Tap one for its date. Swipe down for the list again.
 let events = [];
+let shown = [];
 
 /** Events come from the phone as "name|2027-03-14" lines. */
 function load() {
@@ -25,6 +26,14 @@ function describe(days) {
     return days + " days";
 }
 
+/** Dates still to come, soonest first, then the ones gone by, latest first, so a passed date doesn't top the list. */
+function ordered() {
+    const withDays = events.map(event => ({event: event, days: daysUntil(event.date)}));
+    const upcoming = withDays.filter(item => item.days >= 0).sort((a, b) => a.days - b.days);
+    const past = withDays.filter(item => item.days < 0).sort((a, b) => b.days - a.days);
+    return upcoming.concat(past).map(item => item.event);
+}
+
 function shorten(text, length) {
     return text.length > length ? text.slice(0, length - 3) + "..." : text;
 }
@@ -37,11 +46,14 @@ function showList() {
         ui.label("in the Custom tab", {y: 150, size: "small", color: "#9a9a9a"});
         return;
     }
-    ui.list(events.map(event => shorten(event.name, 14) + ": " + describe(daysUntil(event.date))), showEvent);
+    shown = ordered();
+    ui.list(shown.map(event => shorten(event.name, 14) + ": " + describe(daysUntil(event.date))), showEvent);
 }
 
 function showEvent(index) {
-    const event = events[index];
+    const event = shown[index];
+    if (!event)
+        return;
     const days = daysUntil(event.date);
     ui.clear();
     ui.label(shorten(event.name, 20), {y: 60, size: "medium"});
