@@ -67,3 +67,6 @@ phone.onMessage(message => {
 });
 
 render();
+
+/** The phone page answers this with the cards, since a message sent while the app was closed never arrives. */
+phone.send("ask");
