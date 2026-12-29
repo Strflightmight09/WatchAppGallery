@@ -34,8 +34,15 @@
   // Cards are kept as a list of [front, back]. Older versions kept the text box's lines, "front | back".
   function readCards() {
     const saved = watch.storage.get("cardList");
-    if (saved)
-      return JSON.parse(saved);
+    if (saved) {
+      try {
+        const cards = JSON.parse(saved);
+        if (Array.isArray(cards))
+          return cards.filter(card => Array.isArray(card) && card.length === 2 && typeof card[0] === "string" && typeof card[1] === "string");
+      } catch (unreadable) {
+      }
+      return [];
+    }
     return (watch.storage.get("cards") || "").split("\n")
       .map(line => line.split("|").map(toPlain))
       .filter(sides => sides.length === 2 && sides[0] && sides[1]);
