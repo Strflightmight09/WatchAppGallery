@@ -13,8 +13,9 @@ function load() {
     rates = parts.slice(1).map(part => ({code: part.split(":")[0], value: Number(part.split(":")[1])}));
 }
 
+/** Small values keep three significant digits, so a weak currency doesn't show as 0.00. */
 function format(value) {
-    return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2);
+    return value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value >= 1 ? value.toFixed(2) : value.toPrecision(3);
 }
 
 function showList() {

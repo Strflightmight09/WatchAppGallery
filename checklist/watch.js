@@ -50,6 +50,22 @@ phone.onMessage(message => {
     }
 });
 
+/**
+ * A short sum of the texts, which the phone page works out the same way, so it can tell its list is still the one the
+ * ticks below were made on.
+ */
+function sumOfTexts() {
+    let sum = 0;
+    items.forEach(item => {
+        for (let index = 0; index < item.text.length; index++)
+            sum = (sum * 31 + item.text.charCodeAt(index)) % 1000000007;
+        sum = (sum * 31 + 10) % 1000000007;
+    });
+    return sum;
+}
+
 load();
 show();
-phone.send({ask: true});
+// The ticks go along, since one made while the phone was away never reached it, and the list the phone sends back
+// would otherwise untick it.
+phone.send({ask: true, ticks: items.map(item => (item.done ? "x" : "-")).join(""), sum: sumOfTexts()});

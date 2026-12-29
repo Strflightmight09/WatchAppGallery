@@ -2,7 +2,13 @@
 let count = 0;
 let goal = Number(storage.get("goal") || "8");
 
+/**
+ * Before the phone has set the watch's time, the date isn't known, so the count goes on under the last day it had
+ * rather than starting over under 1970.
+ */
 function today() {
+    if (Date.now() === 0)
+        return storage.get("day") || "";
     const now = new Date();
     return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
 }

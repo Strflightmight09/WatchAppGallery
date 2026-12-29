@@ -131,12 +131,17 @@
     save(cards);
   };
 
-  // The watch asks for the cards each time Flashcards opens there; a run for that ask ends once they're sent.
+  // The watch asks for the cards each time Flashcards opens there; a run for that ask ends once they're sent. Its
+  // other messages, like "saved 12", need nothing more, so a run they start ends at once.
   watch.onMessage(message => {
-    if (message === "ask")
+    if (message === "ask") {
       sendCards(() => { if (watch.background) watch.done(); });
-    else if (message === "full")
+      return;
+    }
+    if (message === "full")
       status.textContent = "That's more than the watch can keep. Remove a card first.";
+    if (watch.background)
+      watch.done();
   });
 
   showList();

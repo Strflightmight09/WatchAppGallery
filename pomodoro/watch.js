@@ -1,6 +1,8 @@
 // 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted. A running period
 // keeps going after the app closes, and the watch rings when it ends; the next period then waits for Start, since a
-// closed app can't set the next ring. A paused one keeps its time left.
+// closed app can't set the next ring. A paused one keeps its time left. Before the phone has set the watch's time,
+// Date.now() reads 0, so a period then counts down second by second while the app is open, and keeps its time left
+// like a paused one once it's closed.
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
 const FOCUS_COLOR = "#2bd576";
@@ -39,6 +41,10 @@ function render() {
     ui.button(ticker === null ? "Start" : "Pause", {y: 188, width: 100, height: 40}, toggle);
 }
 
+function hasClock() {
+    return Date.now() > 0;
+}
+
 /**
  * Has the watch ring a second after the period ends, in case the app is closed by then. That fails when the background
  * timers permission is off, the watch has no clock yet or too many apps wait to wake up; the timer still runs while
@@ -56,11 +62,18 @@ function setRing() {
 
 /** Runs the period on until the given time, now plus the time left unless it says otherwise. */
 function startTicking(endsAt) {
+    storage.set("isFocus", String(isFocus));
+    if (!hasClock()) {
+        storage.set("endsAt", "");
+        storage.set("pausedSecondsLeft", String(secondsLeft));
+        ringNote = "No ring once closed";
+        ticker = timers.every(1000, tick);
+        return;
+    }
     const end = endsAt || Date.now() + secondsLeft * 1000;
     secondsLeft = Math.max(1, Math.round((end - Date.now()) / 1000));
     storage.set("endsAt", String(end));
     storage.set("pausedSecondsLeft", "");
-    storage.set("isFocus", String(isFocus));
     setRing();
     ticker = timers.every(1000, tick);
 }
@@ -76,7 +89,12 @@ function stopTicking() {
 
 function tick() {
     const endsAt = Number(storage.get("endsAt") || "0");
-    secondsLeft = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    if (endsAt > 0) {
+        secondsLeft = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    } else {
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        storage.set("pausedSecondsLeft", String(secondsLeft));
+    }
     if (secondsLeft > 0) {
         time.setText(format(secondsLeft));
         ring.setValue(secondsLeft);
@@ -134,7 +152,10 @@ touch.onSwipe(direction => {
 });
 
 const savedEnd = Number(storage.get("endsAt") || "0");
-if (savedEnd > Date.now()) {
+if (savedEnd > 0 && !hasClock()) {
+    ringNote = "Waiting for the time";
+    render();
+} else if (savedEnd > Date.now()) {
     secondsLeft = Math.max(1, Math.round((savedEnd - Date.now()) / 1000));
     ticker = timers.every(1000, tick);
     render();

@@ -67,13 +67,30 @@
   document.getElementById("save").onclick = () => save(fromBox());
   document.getElementById("clear").onclick = () => save(readItems().filter(item => !item.done));
 
-  // The watch asks for the list when the app opens, and sends each tick.
+  // Worked out the same way as on the watch.
+  function sumOfTexts(items) {
+    let sum = 0;
+    items.forEach(item => {
+      for (let index = 0; index < item.text.length; index++)
+        sum = (sum * 31 + item.text.charCodeAt(index)) % 1000000007;
+      sum = (sum * 31 + 10) % 1000000007;
+    });
+    return sum;
+  }
+
+  // The watch asks for the list when the app opens, with its ticks, and sends each tick. Ticks made on the watch while
+  // the phone was away win, as long as the list here is still the one the watch has.
   watch.onMessage(message => {
     const tick = JSON.parse(message);
     const items = readItems();
-    if (tick.ask)
+    if (tick.ask) {
+      if (typeof tick.ticks === "string" && tick.ticks.length === items.length && tick.sum === sumOfTexts(items)) {
+        items.forEach((item, index) => { item.done = tick.ticks[index] === "x"; });
+        watch.storage.set("items", JSON.stringify(items));
+        toBox(items);
+      }
       sendToWatch(items);
-    else if (items[tick.index]) {
+    } else if (items[tick.index]) {
       items[tick.index].done = tick.done;
       watch.storage.set("items", JSON.stringify(items));
       toBox(items);
