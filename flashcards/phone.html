@@ -62,15 +62,35 @@
     });
   }
 
-  // The phone sends "start", then one card at a time as [front, back], then "end", since each message is small.
+  // The phone sends "start", then one card at a time as [front, back], then "end", since each message is small. Only
+  // one set goes at a time, since a second "start" in the middle of a set would mix the two on the watch; a send asked
+  // for meanwhile goes once the first has ended, with the cards as they are then.
+  let isSending = false;
+  let waitingCallbacks = [];
+
   function sendCards(onSent) {
+    waitingCallbacks.push(onSent);
+    if (!isSending)
+      sendWaiting();
+  }
+
+  function sendWaiting() {
+    isSending = true;
+    const callbacks = waitingCallbacks;
+    waitingCallbacks = [];
     const messages = ["start", ...readCards().map(card => JSON.stringify(card)), "end"];
     let sent = 0;
+    const finish = isSent => {
+      isSending = false;
+      callbacks.forEach(callback => callback(isSent));
+      if (waitingCallbacks.length > 0)
+        sendWaiting();
+    };
     const sendNext = () => {
       if (sent === messages.length)
-        return onSent(true);
+        return finish(true);
       if (!watch.send(messages[sent]))
-        return onSent(false);
+        return finish(false);
       sent++;
       setTimeout(sendNext, MESSAGE_GAP_MILLISECONDS);
     };
