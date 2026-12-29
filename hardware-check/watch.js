@@ -3,6 +3,8 @@
 // Each check passes by itself or asks one question; Skip moves on. The last page lists what passed.
 const GREY = "#9a9a9a";
 const WAIT_SECONDS = 60;
+/** The watch reads the heart rate and saves steps every five minutes, so those two checks wait longer. */
+const LONG_WAIT_SECONDS = 360;
 const results = [];
 let step = 0;
 let waitTimer = null;
@@ -59,14 +61,14 @@ function skipButton() {
 }
 
 /** Counts down in the corner, and fails the check once the time is up. */
-function waitFor(what) {
-    let left = WAIT_SECONDS;
+function waitFor(what, seconds) {
+    let left = seconds || WAIT_SECONDS;
     const countdown = ui.label(`${what} ${left} s`, {y: 172, size: "small", color: GREY});
     waitTimer = timers.every(1000, () => {
         left--;
         countdown.setText(`${what} ${left} s`);
         if (left <= 0)
-            finish(false, "nothing in a minute");
+            finish(false, "nothing came");
     });
 }
 
@@ -115,27 +117,57 @@ function checkBattery() {
     });
 }
 
+/** Reads a sensor, or null when its permission is switched off, so the check fails instead of the app stopping. */
+function readSafely(read) {
+    try {
+        return read();
+    } catch (error) {
+        return undefined;
+    }
+}
+
+function readHeartRate(callback) {
+    try {
+        sensors.heartRate(callback);
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
 function checkHeartRate() {
-    header("Wear the watch snugly");
-    waitFor("Waiting");
+    header("Wear it snugly and wait");
+    waitFor("Waiting", LONG_WAIT_SECONDS);
     skipButton();
-    sensors.heartRate(bpm => {
+    const take = bpm => {
         if (currentName() === "Heart rate" && bpm !== null)
             finish(bpm > 30 && bpm < 220, `${bpm} bpm`);
+    };
+    if (!readHeartRate(take))
+        return finish(false, "permission off");
+    const poll = timers.every(2000, () => {
+        if (currentName() !== "Heart rate")
+            return timers.cancel(poll);
+        readHeartRate(take);
     });
 }
 
 function checkSteps() {
-    header("Walk a few steps");
-    const start = sensors.steps();
-    waitFor("Waiting");
+    if (Date.now() === 0)
+        return finish(false, "needs the time set");
+    header("Walk around for a while");
+    const start = readSafely(() => sensors.steps());
+    if (start === undefined)
+        return finish(false, "permission off");
+    waitFor("Waiting", LONG_WAIT_SECONDS);
     skipButton();
-    const poll = timers.every(1000, () => {
+    const poll = timers.every(2000, () => {
         if (currentName() !== "Steps")
             return timers.cancel(poll);
-        if (sensors.steps() > start) {
+        const steps = readSafely(() => sensors.steps());
+        if (steps !== undefined && steps > start) {
             timers.cancel(poll);
-            finish(true, `${sensors.steps() - start} steps`);
+            finish(true, `${steps - start} steps`);
         }
     });
 }
@@ -167,7 +199,8 @@ function checkStorage() {
 
 function checkPhone() {
     header("Sending to the phone");
-    finish(phone.send("hardware check"), "reached the phone");
+    const isSent = phone.send("hardware check");
+    finish(isSent, isSent ? "reached the phone" : "phone not connected");
 }
 
 function checkClock() {
@@ -177,13 +210,13 @@ function checkClock() {
 
 function showResults() {
     const passed = results.filter(result => result.passed).length;
-    ui.clear();
-    ui.label(`${passed} of ${results.length} passed`, {y: 40, size: "medium"});
-    ui.list(results.map(result => `${result.passed ? "OK" : "--"} ${result.name}: ${result.detail}`), () => {});
-    ui.button("Again", {x: 120, y: 214, width: 100, height: 30}, () => {
-        results.length = 0;
-        step = 0;
-        show();
+    const lines = results.map(result => `${result.passed ? "OK" : "--"} ${result.name}: ${result.detail}`);
+    ui.list([`${passed} of ${results.length} passed`].concat(lines, ["Check again"]), index => {
+        if (index === lines.length + 1) {
+            results.length = 0;
+            step = 0;
+            show();
+        }
     });
 }
 
