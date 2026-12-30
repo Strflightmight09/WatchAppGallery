@@ -25,6 +25,7 @@
   const front = document.getElementById("front");
   const back = document.getElementById("back");
   const status = document.getElementById("status");
+  const FULL_TEXT = "That's more than the watch can keep. Remove a card first.";
 
   // The watch's font shows plain ASCII and Hebrew letters only.
   function toPlain(text) {
@@ -122,7 +123,7 @@
     }
     const cards = [...readCards(), card];
     if (storedBytes(cards) > MAXIMUM_STORED_BYTES) {
-      status.textContent = "That's more than the watch can keep. Remove a card first.";
+      status.textContent = FULL_TEXT;
       return;
     }
     front.value = "";
@@ -138,13 +139,20 @@
       sendCards(() => { if (watch.background) watch.done(); });
       return;
     }
-    if (message === "full")
-      status.textContent = "That's more than the watch can keep. Remove a card first.";
+    if (message === "full") {
+      watch.storage.set("watchFull", "1");
+      status.textContent = FULL_TEXT;
+    } else if (message.startsWith("saved")) {
+      watch.storage.set("watchFull", "");
+    }
     if (watch.background)
       watch.done();
   });
 
   showList();
+  // A "full" from the watch can come in a run nobody sees, so it waits here until the next look.
+  if (!watch.background && watch.storage.get("watchFull") === "1")
+    status.textContent = FULL_TEXT;
   if (watch.background && watch.backgroundReason !== "message")
     watch.done();
 </script>

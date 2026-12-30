@@ -48,6 +48,10 @@ phone.onMessage(message => {
             return;
         const received = incoming;
         incoming = null;
+        if (JSON.stringify(received) === JSON.stringify(cards)) {
+            phone.send("saved " + cards.length);
+            return;
+        }
         try {
             storage.set("cards", JSON.stringify(received));
         } catch (error) {

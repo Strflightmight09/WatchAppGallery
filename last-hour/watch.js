@@ -1,5 +1,11 @@
 // Steps and heart rate over the last hour, from the watch's five-minute health records.
 function render() {
+    if (Date.now() === 0) {
+        ui.clear();
+        ui.label("Needs the time", {y: 100, size: "medium"});
+        ui.label("Connect the phone to set it", {y: 132, size: "small", color: "#9a9a9a"});
+        return;
+    }
     let records;
     try {
         records = health.records(Date.now() - 60 * 60 * 1000);

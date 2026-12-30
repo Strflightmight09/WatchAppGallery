@@ -63,7 +63,7 @@ function showItem(index) {
         return;
     ui.clear();
     ui.label(shorten(item.sender || item.app, 20), {y: 44, size: "medium"});
-    ui.label(item.app + " - " + ago(item.time), {y: 68, size: "small", color: "#9a9a9a"});
+    ui.label(Date.now() === 0 || !item.time ? item.app : item.app + " - " + ago(item.time), {y: 68, size: "small", color: "#9a9a9a"});
     toLines(item.text, 22, 5).forEach((line, row) => ui.label(line, {y: 100 + row * 22, size: "small"}));
 }
 

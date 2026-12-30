@@ -1,10 +1,17 @@
 // Checks each part of the watch in turn, for when the parts are first fitted: the screen and touch, vibration, the
 // battery reading, the heart rate sensor, the step counter, double tap, swipes, storage, the phone link and the clock.
-// Each check passes by itself or asks one question; Skip moves on. The last page lists what passed.
+// Each check passes by itself or asks one question; Skip moves on. The last page lists what passed. Progress is saved
+// after each check, so a check finished with the screen off, or the watch going home, doesn't lose what came before.
 const GREY = "#9a9a9a";
 const WAIT_SECONDS = 60;
-/** The watch reads the heart rate and saves steps every five minutes, so those two checks wait longer. */
+/** The watch saves steps every five minutes, so that check waits longer. */
 const LONG_WAIT_SECONDS = 360;
+/**
+ * The heart rate comes on the watch's own schedule, every 30 minutes with battery saver on, and double tap and swipes
+ * need the screen on, so those checks wait until they pass or Skip is pressed.
+ */
+const NO_LIMIT = 0;
+const PROGRESS_KEY = "progress";
 const results = [];
 let step = 0;
 let waitTimer = null;
@@ -42,6 +49,7 @@ function finish(passed, detail) {
     stopWaiting();
     results.push({name: checks[step].name, passed, detail});
     step++;
+    saveProgress();
     if (step < checks.length)
         show();
     else
@@ -62,6 +70,10 @@ function skipButton() {
 
 /** Counts down in the corner, and fails the check once the time is up. */
 function waitFor(what, seconds) {
+    if (seconds === NO_LIMIT) {
+        ui.label(`${what}, or press Skip`, {y: 172, size: "small", color: GREY});
+        return;
+    }
     let left = seconds || WAIT_SECONDS;
     const countdown = ui.label(`${what} ${left} s`, {y: 172, size: "small", color: GREY});
     waitTimer = timers.every(1000, () => {
@@ -77,14 +89,15 @@ function show() {
 }
 
 function checkTouch() {
-    header("Tap all four");
+    header(null);
     const tapped = [false, false, false, false];
-    const count = ui.label("0 of 4 tapped", {y: 214, size: "small", color: GREY});
-    [[80, 134], [160, 134], [80, 178], [160, 178]].forEach((place, index) => {
+    const count = ui.label("Tap all four: 0 of 4", {y: 98, size: "small", color: GREY});
+    skipButton();
+    [[80, 126], [160, 126], [80, 166], [160, 166]].forEach((place, index) => {
         ui.button(String(index + 1), {x: place[0], y: place[1], width: 64, height: 38}, () => {
             tapped[index] = true;
             const done = tapped.filter(isTapped => isTapped).length;
-            count.setText(`${done} of 4 tapped`);
+            count.setText(`Tap all four: ${done} of 4`);
             if (done === 4)
                 finish(true, "all four");
         });
@@ -137,7 +150,7 @@ function readHeartRate(callback) {
 
 function checkHeartRate() {
     header("Wear it snugly and wait");
-    waitFor("Waiting", LONG_WAIT_SECONDS);
+    waitFor("Waiting", NO_LIMIT);
     skipButton();
     const take = bpm => {
         if (currentName() === "Heart rate" && bpm !== null)
@@ -175,14 +188,14 @@ function checkSteps() {
 function checkDoubleTap() {
     header("Double tap the watch");
     doubleTapWanted = true;
-    waitFor("Waiting");
+    waitFor("Waiting", NO_LIMIT);
     skipButton();
 }
 
 function checkSwipe() {
     header("Swipe left");
     swipeWanted = "left";
-    waitFor("Waiting");
+    waitFor("Waiting", NO_LIMIT);
     skipButton();
 }
 
@@ -200,7 +213,7 @@ function checkStorage() {
 function checkPhone() {
     header("Sending to the phone");
     const isSent = phone.send("hardware check");
-    finish(isSent, isSent ? "reached the phone" : "phone not connected");
+    finish(isSent, isSent ? "phone connected" : "phone not connected");
 }
 
 function checkClock() {
@@ -215,6 +228,7 @@ function showResults() {
         if (index === lines.length + 1) {
             results.length = 0;
             step = 0;
+            saveProgress();
             show();
         }
     });
@@ -230,4 +244,24 @@ touch.onSwipe(direction => {
         finish(true, "seen");
 });
 
+/** Saved as the results so far; the check runs only on its own data, so a broken save just starts over. */
+function saveProgress() {
+    try {
+        storage.set(PROGRESS_KEY, JSON.stringify(results));
+    } catch (error) {
+    }
+}
+
+function loadProgress() {
+    try {
+        const saved = JSON.parse(storage.get(PROGRESS_KEY) || "[]");
+        const usable = Array.isArray(saved) && saved.length < checks.length ? saved : [];
+        for (let index = 0; index < usable.length && usable[index] && usable[index].name === checks[index].name; index++)
+            results.push({name: usable[index].name, passed: usable[index].passed === true, detail: String(usable[index].detail)});
+    } catch (error) {
+    }
+    step = results.length;
+}
+
+loadProgress();
 show();
