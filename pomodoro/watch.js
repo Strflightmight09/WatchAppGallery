@@ -65,6 +65,7 @@ function startTicking(endsAt) {
     storage.set("isFocus", String(isFocus));
     if (!hasClock()) {
         storage.set("endsAt", "");
+        timers.cancelWake();
         storage.set("pausedSecondsLeft", String(secondsLeft));
         ringNote = "No ring once closed";
         ticker = timers.every(1000, tick);
@@ -151,16 +152,34 @@ touch.onSwipe(direction => {
     render();
 });
 
-const savedEnd = Number(storage.get("endsAt") || "0");
-if (savedEnd > 0 && !hasClock()) {
-    ringNote = "Waiting for the time";
-    render();
-} else if (savedEnd > Date.now()) {
-    secondsLeft = Math.max(1, Math.round((savedEnd - Date.now()) / 1000));
-    ticker = timers.every(1000, tick);
-    render();
-} else if (savedEnd > 0) {
-    resumeAfterClosed();
-} else {
-    render();
+/**
+ * A period running when the app closed goes on from its end time. Until the phone sets the watch's time, as after a
+ * restart with the phone away, that time can't be read, so the app waits for it and goes on once it arrives; pressing
+ * Start meanwhile starts the period over instead.
+ */
+function resumeSavedPeriod() {
+    const savedEnd = Number(storage.get("endsAt") || "0");
+    if (savedEnd > 0 && !hasClock()) {
+        ringNote = "Waiting for the time";
+        render();
+        const waitForTime = timers.every(1000, () => {
+            if (!hasClock() && storage.get("endsAt"))
+                return;
+            timers.cancel(waitForTime);
+            if (ticker === null && storage.get("endsAt"))
+                resumeSavedPeriod();
+        });
+    } else if (savedEnd > Date.now()) {
+        ringNote = "";
+        secondsLeft = Math.max(1, Math.round((savedEnd - Date.now()) / 1000));
+        ticker = timers.every(1000, tick);
+        render();
+    } else if (savedEnd > 0) {
+        ringNote = "";
+        resumeAfterClosed();
+    } else {
+        render();
+    }
 }
+
+resumeSavedPeriod();

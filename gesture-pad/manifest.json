@@ -1,7 +1,7 @@
 {
   "id": "gesture-pad",
   "name": "Gesture Pad",
-  "version": 2,
+  "version": 3,
   "type": "app",
   "permissions": ["gestures"],
   "sdkVersion": 1

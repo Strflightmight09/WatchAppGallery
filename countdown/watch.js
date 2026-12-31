@@ -38,8 +38,21 @@ function shorten(text, length) {
     return text.length > length ? text.slice(0, length - 3) + "..." : text;
 }
 
+/**
+ * Until the phone sets the watch's time, as after a restart with the phone away, today isn't known, so no day count can
+ * be right. The list waits for the time, and shows itself once it arrives.
+ */
+function hasTime() {
+    return Date.now() > 0;
+}
+
 function showList() {
     ui.clear();
+    if (events.length > 0 && !hasTime()) {
+        ui.label("Waiting for the time", {y: 104, size: "medium"});
+        ui.label("It comes from the phone", {y: 136, size: "small", color: "#9a9a9a"});
+        return;
+    }
     if (events.length === 0) {
         ui.label("No dates yet", {y: 96, size: "medium"});
         ui.label("Add them on the phone,", {y: 130, size: "small", color: "#9a9a9a"});
@@ -72,6 +85,13 @@ phone.onMessage(message => {
 touch.onSwipe(direction => {
     if (direction === "down")
         showList();
+});
+
+const waitForTime = timers.every(2000, () => {
+    if (!hasTime())
+        return;
+    timers.cancel(waitForTime);
+    showList();
 });
 
 load();

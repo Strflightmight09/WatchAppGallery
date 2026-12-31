@@ -40,11 +40,18 @@ function build(state) {
     ui.button("+", {x: 152, y: 176, width: 56, height: 36}, () => send("volumeUp"));
 }
 
+/** The phone being away is told on the screen, since what plays then is only what played when it left. */
 function send(control) {
+    let isSent;
     try {
-        media.control(control);
+        isSent = media.control(control);
     } catch (error) {
         showPermissionOff();
+        return;
+    }
+    if (!isSent) {
+        artist.setText("Phone not connected");
+        haptics.pulse("long");
         return;
     }
     haptics.pulse("short");

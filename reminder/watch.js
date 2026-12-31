@@ -9,6 +9,12 @@ function describe() {
 function render() {
     ui.clear();
     const waiting = storage.get("waitingUntil");
+    if (waiting && Date.now() === 0) {
+        ui.label("A reminder is set", {y: 70, size: "small", color: "#9a9a9a"});
+        ui.label("Waiting for the time", {y: 104, size: "medium"});
+        ui.button("Cancel", {y: 160, width: 120, height: 44}, cancel);
+        return;
+    }
     if (waiting && Number(waiting) > Date.now()) {
         const left = Math.max(1, Math.round((Number(waiting) - Date.now()) / 60000));
         ui.label("Ringing in", {y: 70, size: "small", color: "#9a9a9a"});
@@ -68,7 +74,7 @@ function refreshWhileWaiting() {
     const waiting = storage.get("waitingUntil");
     if (!waiting)
         return;
-    if (Number(waiting) <= Date.now())
+    if (Date.now() > 0 && Number(waiting) <= Date.now())
         storage.set("waitingUntil", "");
     render();
 }
@@ -81,3 +87,11 @@ function cancel() {
 
 render();
 timers.every(30000, refreshWhileWaiting);
+if (Date.now() === 0) {
+    const waitForTime = timers.every(2000, () => {
+        if (Date.now() === 0)
+            return;
+        timers.cancel(waitForTime);
+        render();
+    });
+}

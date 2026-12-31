@@ -4,8 +4,8 @@ const HOUR_COLOR = "#5ab0ff";
 
 const minutes = ui.arc({radius: 112, value: 0, max: 60, color: MINUTE_COLOR});
 const hours = ui.arc({radius: 92, value: 0, max: 12, color: HOUR_COLOR});
-const time = ui.label("", {y: 110, size: "large"});
-const steps = ui.label("", {y: 150, size: "small"});
+const time = ui.label("--:--", {y: 110, size: "large"});
+const steps = ui.label(sensors.steps() + " steps", {y: 150, size: "small"});
 
 face.onMinute(() => {
     const now = clock.now();
