@@ -1,7 +1,7 @@
 {
   "id": "exchange-rates",
   "name": "Exchange Rates",
-  "version": 2,
+  "version": 3,
   "type": "app",
   "permissions": ["internet", "backgroundPage"],
   "sdkVersion": 1

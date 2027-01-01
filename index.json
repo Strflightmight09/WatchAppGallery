@@ -227,7 +227,7 @@
       "id": "top-stories",
       "name": "Top Stories",
       "description": "The top Hacker News stories, kept fresh by the phone.",
-      "version": 4,
+      "version": 5,
       "folder": "top-stories",
       "files": [
         "manifest.json",
@@ -239,7 +239,7 @@
       "id": "exchange-rates",
       "name": "Exchange Rates",
       "description": "Rates into your home currency, refreshed by the phone.",
-      "version": 2,
+      "version": 3,
       "folder": "exchange-rates",
       "files": [
         "manifest.json",
@@ -263,7 +263,7 @@
       "id": "checklist",
       "name": "Checklist",
       "description": "A list you write on the phone and tick off on the watch.",
-      "version": 5,
+      "version": 6,
       "folder": "checklist",
       "files": [
         "manifest.json",

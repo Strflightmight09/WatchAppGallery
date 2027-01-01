@@ -36,8 +36,19 @@
     }).filter(item => item.text);
   }
 
+  // What the box last showed from the saved list, so a change from the watch doesn't wipe text still being typed.
+  let lastShown = null;
+
   function toBox(items) {
     box.value = items.map(item => (item.done ? "x " : "") + item.text).join("\n");
+    lastShown = box.value;
+  }
+
+  function toBoxUnlessTyping(items) {
+    if (lastShown === null || box.value === lastShown)
+      toBox(items);
+    else
+      status.textContent = "Ticked on the watch. Tap Send to put your edited list on the watch instead.";
   }
 
   // Each message to the watch holds at most 192 bytes, so the list goes one item at a time.
@@ -87,13 +98,13 @@
       if (typeof tick.ticks === "string" && tick.ticks.length === items.length && tick.sum === sumOfTexts(items)) {
         items.forEach((item, index) => { item.done = tick.ticks[index] === "x"; });
         watch.storage.set("items", JSON.stringify(items));
-        toBox(items);
+        toBoxUnlessTyping(items);
       }
       sendToWatch(items);
     } else if (items[tick.index]) {
       items[tick.index].done = tick.done;
       watch.storage.set("items", JSON.stringify(items));
-      toBox(items);
+      toBoxUnlessTyping(items);
     }
     if (watch.background)
       watch.done();

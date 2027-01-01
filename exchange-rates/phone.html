@@ -38,7 +38,7 @@
     data.rates.forEach(rate => {
       const row = table.insertRow();
       row.insertCell().textContent = "1 " + rate.code;
-      row.insertCell().textContent = rate.value.toFixed(4) + " " + data.home;
+      row.insertCell().textContent = (rate.value < 1 ? rate.value.toPrecision(4) : rate.value.toFixed(4)) + " " + data.home;
     });
   }
 
@@ -77,9 +77,18 @@
 
   homeInput.value = readHome();
   codesInput.value = readCodes().join(", ");
+  // Codes are three letters, like USD; anything else is pointed out rather than quietly dropped.
   document.getElementById("save").addEventListener("click", () => {
-    watch.storage.set("home", homeInput.value);
-    watch.storage.set("codes", codesInput.value);
+    const home = homeInput.value.trim().toUpperCase();
+    const codes = codesInput.value.split(/[\s,]+/).map(code => code.trim().toUpperCase()).filter(code => code);
+    if (!/^[A-Z]{3}$/.test(home) || codes.length === 0 || !codes.every(code => /^[A-Z]{3}$/.test(code))) {
+      status.textContent = "Write each currency as its three-letter code, like USD, with commas between them.";
+      return;
+    }
+    watch.storage.set("home", home);
+    watch.storage.set("codes", codes.join(","));
+    homeInput.value = home;
+    codesInput.value = readCodes().join(", ");
     refresh(true);
   });
   watch.onMessage(message => {
