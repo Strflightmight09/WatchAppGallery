@@ -1,5 +1,5 @@
 // Cards come from the phone page. Tap Flip to see the back, swipe left or right to move between cards.
-const ACCENT = "#2bd576";
+const ACCENT = "accent";
 let cards = JSON.parse(storage.get("cards") || "[]");
 let incoming = null;
 let index = 0;
@@ -46,9 +46,19 @@ phone.onMessage(message => {
     if (message === "end") {
         if (incoming === null)
             return;
-        cards = incoming;
+        const received = incoming;
         incoming = null;
-        storage.set("cards", JSON.stringify(cards));
+        if (JSON.stringify(received) === JSON.stringify(cards)) {
+            phone.send("saved " + cards.length);
+            return;
+        }
+        try {
+            storage.set("cards", JSON.stringify(received));
+        } catch (error) {
+            phone.send("full");
+            return;
+        }
+        cards = received;
         index = 0;
         isFlipped = false;
         render();
@@ -61,3 +71,6 @@ phone.onMessage(message => {
 });
 
 render();
+
+/** The phone page answers this with the cards, since a message sent while the app was closed never arrives. */
+phone.send("ask");

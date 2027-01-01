@@ -29,7 +29,15 @@
     return JSON.parse(answer.text);
   }
 
-  async function refresh() {
+  // One refresh at a time: two at once would pass the page's limit on fetches and both fail.
+  let running = null;
+
+  function refresh() {
+    running = running || getStories().finally(() => { running = null; });
+    return running;
+  }
+
+  async function getStories() {
     status.textContent = "Getting the newest stories...";
     try {
       const ids = (await fetchJson("topstories.json")).slice(0, STORY_COUNT);
@@ -49,16 +57,20 @@
     } catch (problem) {
       status.textContent = "Couldn't get the stories. Check the internet connection and try again.";
     }
+  }
+
+  document.getElementById("refresh").addEventListener("click", refresh);
+  // A background run ends once its refresh has finished, not when a second one started meanwhile finishes.
+  function finishRun() {
     if (watch.background)
       watch.done();
   }
 
-  document.getElementById("refresh").addEventListener("click", refresh);
   watch.onMessage(message => {
     if (message === "refresh")
-      refresh();
+      refresh().then(finishRun);
   });
   // A run for a message refreshes from onMessage, so it doesn't fetch twice.
   if (watch.backgroundReason !== "message")
-    refresh();
+    refresh().then(finishRun);
 </script>

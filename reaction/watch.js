@@ -26,6 +26,10 @@ function press() {
         waitTimer = null;
         return message.setText("Too soon. Tap to retry");
     }
+    if (buzzedAt === 0) {
+        waitTimer = null;
+        return message.setText("Needs the time. Try later");
+    }
     const milliseconds = Date.now() - buzzedAt;
     const previousBest = Number(storage.get("best") || Infinity);
     if (milliseconds < previousBest)

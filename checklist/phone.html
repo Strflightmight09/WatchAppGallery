@@ -13,29 +13,42 @@
 <button id="clear" class="quiet">Remove done items</button>
 <p id="status"></p>
 <script>
-  const MAXIMUM_ITEMS = 20;
+  const MAXIMUM_ITEMS = 12;
   const MAXIMUM_TEXT = 30;
   const box = document.getElementById("items");
   const status = document.getElementById("status");
 
-  // The watch's font shows plain ASCII, and each message to it holds at most 192 bytes.
+  // The watch's font shows plain ASCII and Hebrew letters, and its list shows 12 items.
   function toPlain(text) {
-    return text.normalize("NFKD").replace(/[^\x20-\x7E]/g, "").trim();
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").trim();
   }
 
+  // A list saved by an older version could hold more items than the watch shows, so it is cut to fit.
   function readItems() {
-    return JSON.parse(watch.storage.get("items") || "[]");
+    return JSON.parse(watch.storage.get("items") || "[]").slice(0, MAXIMUM_ITEMS);
   }
 
+  // Lines that hold nothing the watch can show are left out first, so they don't take an item's place.
   function fromBox() {
-    return box.value.split("\n").map(line => line.trim()).filter(line => line).slice(0, MAXIMUM_ITEMS).map(line => {
+    return box.value.split("\n").map(line => line.trim()).filter(line => line).map(line => {
       const done = /^x\s/i.test(line);
       return { done, text: toPlain(done ? line.slice(2) : line.replace(/^-\s/, "")).slice(0, MAXIMUM_TEXT) };
     }).filter(item => item.text);
   }
 
+  // What the box last showed from the saved list, so a change from the watch doesn't wipe text still being typed.
+  let lastShown = null;
+
   function toBox(items) {
     box.value = items.map(item => (item.done ? "x " : "") + item.text).join("\n");
+    lastShown = box.value;
+  }
+
+  function toBoxUnlessTyping(items) {
+    if (lastShown === null || box.value === lastShown)
+      toBox(items);
+    else
+      status.textContent = "Ticked on the watch. Tap Send to put your edited list on the watch instead.";
   }
 
   // Each message to the watch holds at most 192 bytes, so the list goes one item at a time.
@@ -50,24 +63,48 @@
   }
 
   function save(items) {
-    watch.storage.set("items", JSON.stringify(items));
-    toBox(items);
-    status.textContent = sendToWatch(items) ? "Sent to the watch." : "Saved. It reaches the watch when it's connected and the app opens.";
+    const kept = items.slice(0, MAXIMUM_ITEMS);
+    watch.storage.set("items", JSON.stringify(kept));
+    const sent = sendToWatch(kept);
+    if (kept.length < items.length) {
+      status.textContent = "The watch shows " + MAXIMUM_ITEMS + " items, so the last " + (items.length - kept.length) +
+        " stay here in the box and weren't saved. " + (sent ? "The first " + MAXIMUM_ITEMS + " went to the watch." : "The first " + MAXIMUM_ITEMS + " reach the watch when it's connected and the app opens.");
+      return;
+    }
+    toBox(kept);
+    status.textContent = sent ? "Sent to the watch." : "Saved. It reaches the watch when it's connected and the app opens.";
   }
 
   document.getElementById("save").onclick = () => save(fromBox());
   document.getElementById("clear").onclick = () => save(readItems().filter(item => !item.done));
 
-  // The watch asks for the list when the app opens, and sends each tick.
+  // Worked out the same way as on the watch.
+  function sumOfTexts(items) {
+    let sum = 0;
+    items.forEach(item => {
+      for (let index = 0; index < item.text.length; index++)
+        sum = (sum * 31 + item.text.charCodeAt(index)) % 1000000007;
+      sum = (sum * 31 + 10) % 1000000007;
+    });
+    return sum;
+  }
+
+  // The watch asks for the list when the app opens, with its ticks, and sends each tick. Ticks made on the watch while
+  // the phone was away win, as long as the list here is still the one the watch has.
   watch.onMessage(message => {
     const tick = JSON.parse(message);
     const items = readItems();
-    if (tick.ask)
+    if (tick.ask) {
+      if (typeof tick.ticks === "string" && tick.ticks.length === items.length && tick.sum === sumOfTexts(items)) {
+        items.forEach((item, index) => { item.done = tick.ticks[index] === "x"; });
+        watch.storage.set("items", JSON.stringify(items));
+        toBoxUnlessTyping(items);
+      }
       sendToWatch(items);
-    else if (items[tick.index]) {
+    } else if (items[tick.index]) {
       items[tick.index].done = tick.done;
       watch.storage.set("items", JSON.stringify(items));
-      toBox(items);
+      toBoxUnlessTyping(items);
     }
     if (watch.background)
       watch.done();

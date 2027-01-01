@@ -1,49 +1,158 @@
 <style>
   body { font-family: sans-serif; margin: 16px; color: #e8e8e8; background: #121212; }
-  textarea { width: 100%; height: 220px; box-sizing: border-box; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; padding: 12px; font-size: 15px; }
-  button { margin-top: 12px; padding: 12px 20px; border: none; border-radius: 20px; background: #2bd576; color: #08140d; font-size: 15px; font-weight: bold; }
+  h1 { font-size: 22px; margin: 4px 0 12px; }
+  label { display: block; color: #9a9a9a; font-size: 14px; margin-top: 12px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; background: #1e1e1e; color: inherit; border: 1px solid #333; border-radius: 12px; }
+  button { margin-top: 12px; padding: 10px 18px; border: none; border-radius: 20px; background: #2bd576; color: #08140d; font-size: 15px; font-weight: bold; }
+  li { margin: 10px 0; font-size: 15px; }
+  li button { margin: 0 0 0 10px; padding: 4px 12px; background: #2a2a2a; color: #e8e8e8; font-weight: normal; }
   p { color: #9a9a9a; font-size: 14px; }
 </style>
-<p>One card per line, front and back with a | between them, like <b>Bonjour | Hello</b>. Each side fits on the watch up to 18 characters, and the cards together up to about 2 KB.</p>
-<textarea id="cards" placeholder="Bonjour | Hello"></textarea>
-<button id="send">Send to watch</button>
+<h1>Flashcards</h1>
+<ul id="list"></ul>
+<label for="front">Front</label>
+<input id="front" maxlength="18" placeholder="Bonjour">
+<label for="back">Back</label>
+<input id="back" maxlength="18" placeholder="Hello">
+<button id="add">Add card</button>
 <p id="status"></p>
 <script>
   const MAXIMUM_SIDE = 18;
-  const area = document.getElementById("cards");
+  // The watch keeps up to 2048 bytes for the app, counted as the stored JSON in UTF-8, which leaves room for the key.
+  const MAXIMUM_STORED_BYTES = 2000;
+  const MESSAGE_GAP_MILLISECONDS = 80;
+  const list = document.getElementById("list");
+  const front = document.getElementById("front");
+  const back = document.getElementById("back");
   const status = document.getElementById("status");
-  area.value = watch.storage.get("cards") || "";
+  const FULL_TEXT = "That's more than the watch can keep. Remove a card first.";
 
+  // The watch's font shows plain ASCII and Hebrew letters only.
+  function toPlain(text) {
+    return text.normalize("NFKD").replace(/[^\x20-\x7E\u05BE\u05D0-\u05EA\u05F3\u05F4]/g, "").trim().slice(0, MAXIMUM_SIDE);
+  }
+
+  // Cards are kept as a list of [front, back]. Older versions kept the text box's lines, "front | back".
   function readCards() {
-    return area.value.split("\n")
-      .map(line => line.split("|").map(side => side.trim().slice(0, MAXIMUM_SIDE)))
+    const saved = watch.storage.get("cardList");
+    if (saved) {
+      try {
+        const cards = JSON.parse(saved);
+        if (Array.isArray(cards))
+          return cards.filter(card => Array.isArray(card) && card.length === 2 && typeof card[0] === "string" && typeof card[1] === "string");
+      } catch (unreadable) {
+      }
+      return [];
+    }
+    return (watch.storage.get("cards") || "").split("\n")
+      .map(line => line.split("|").map(toPlain))
       .filter(sides => sides.length === 2 && sides[0] && sides[1]);
   }
 
-  document.getElementById("send").onclick = () => {
-    watch.storage.set("cards", area.value);
-    const cards = readCards();
-    if (JSON.stringify(cards).length > 1900) {
-      status.textContent = "That's more than the watch can keep. Try fewer or shorter cards.";
+  function storedBytes(cards) {
+    return new TextEncoder().encode(JSON.stringify({ cards: JSON.stringify(cards) })).length;
+  }
+
+  function showList() {
+    list.textContent = "";
+    readCards().forEach((card, index) => {
+      const item = document.createElement("li");
+      item.textContent = card[0] + "  →  " + card[1];
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.onclick = () => {
+        const cards = readCards();
+        cards.splice(index, 1);
+        save(cards);
+      };
+      item.appendChild(remove);
+      list.appendChild(item);
+    });
+  }
+
+  // The phone sends "start", then one card at a time as [front, back], then "end", since each message is small. Only
+  // one set goes at a time, since a second "start" in the middle of a set would mix the two on the watch; a send asked
+  // for meanwhile goes once the first has ended, with the cards as they are then.
+  let isSending = false;
+  let waitingCallbacks = [];
+
+  function sendCards(onSent) {
+    waitingCallbacks.push(onSent);
+    if (!isSending)
+      sendWaiting();
+  }
+
+  function sendWaiting() {
+    isSending = true;
+    const callbacks = waitingCallbacks;
+    waitingCallbacks = [];
+    const messages = ["start", ...readCards().map(card => JSON.stringify(card)), "end"];
+    let sent = 0;
+    const finish = isSent => {
+      isSending = false;
+      callbacks.forEach(callback => callback(isSent));
+      if (waitingCallbacks.length > 0)
+        sendWaiting();
+    };
+    const sendNext = () => {
+      if (sent === messages.length)
+        return finish(true);
+      if (!watch.send(messages[sent]))
+        return finish(false);
+      sent++;
+      setTimeout(sendNext, MESSAGE_GAP_MILLISECONDS);
+    };
+    sendNext();
+  }
+
+  function save(cards) {
+    watch.storage.set("cardList", JSON.stringify(cards));
+    showList();
+    sendCards(isSent => {
+      status.textContent = isSent
+        ? "Saved. Flashcards on the watch shows it now if it's open, or when it opens next."
+        : "Saved. It reaches the watch the next time Flashcards opens there while the phone is connected.";
+    });
+  }
+
+  document.getElementById("add").onclick = () => {
+    const card = [toPlain(front.value), toPlain(back.value)];
+    if (!card[0] || !card[1]) {
+      status.textContent = "Write both a front and a back.";
       return;
     }
-    const messages = ["start", ...cards.map(card => JSON.stringify(card)), "end"];
-    let sent = 0;
-    const sendNext = () => {
-      if (sent === messages.length) return;
-      if (!watch.send(messages[sent])) {
-        status.textContent = "The watch isn't connected.";
-        return;
-      }
-      sent++;
-      setTimeout(sendNext, 80);
-    };
-    status.textContent = "Sending " + cards.length + " cards...";
-    sendNext();
+    const cards = [...readCards(), card];
+    if (storedBytes(cards) > MAXIMUM_STORED_BYTES) {
+      status.textContent = FULL_TEXT;
+      return;
+    }
+    front.value = "";
+    back.value = "";
+    front.focus();
+    save(cards);
   };
 
+  // The watch asks for the cards each time Flashcards opens there; a run for that ask ends once they're sent. Its
+  // other messages, like "saved 12", need nothing more, so a run they start ends at once.
   watch.onMessage(message => {
-    if (message.startsWith("saved "))
-      status.textContent = "The watch has " + message.slice(6) + " cards.";
+    if (message === "ask") {
+      sendCards(() => { if (watch.background) watch.done(); });
+      return;
+    }
+    if (message === "full") {
+      watch.storage.set("watchFull", "1");
+      status.textContent = FULL_TEXT;
+    } else if (message.startsWith("saved")) {
+      watch.storage.set("watchFull", "");
+    }
+    if (watch.background)
+      watch.done();
   });
+
+  showList();
+  // A "full" from the watch can come in a run nobody sees, so it waits here until the next look.
+  if (!watch.background && watch.storage.get("watchFull") === "1")
+    status.textContent = FULL_TEXT;
+  if (watch.background && watch.backgroundReason !== "message")
+    watch.done();
 </script>

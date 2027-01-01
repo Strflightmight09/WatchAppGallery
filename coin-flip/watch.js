@@ -1,8 +1,14 @@
 const result = ui.label("Tap to flip", { x: 120, y: 100, size: "large" });
 
+let flipping = null;
+
+/** A press while a flip is still landing is ignored, so fast taps don't pile up timers. */
 function flip() {
+    if (flipping !== null)
+        return;
     result.setText("...");
-    timers.after(400, () => {
+    flipping = timers.after(400, () => {
+        flipping = null;
         result.setText(Math.random() < 0.5 ? "Heads" : "Tails");
         haptics.pulse("double");
     });

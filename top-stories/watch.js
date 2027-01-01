@@ -12,15 +12,21 @@ function shorten(text, length) {
     return text.length > length ? text.slice(0, length - 3) + "..." : text;
 }
 
+/** A word longer than a line, like a long name, is cut into pieces that each fit. */
 function toLines(text, width, count) {
+    const words = [];
+    text.split(/\s+/).filter(Boolean).forEach(word => {
+        for (let start = 0; start < word.length; start += width)
+            words.push(word.slice(start, start + width));
+    });
     const lines = [];
     let line = "";
-    text.split(" ").forEach(word => {
-        if ((line + " " + word).trim().length > width) {
+    words.forEach(word => {
+        if (line && (line + " " + word).length > width) {
             lines.push(line);
             line = word;
         } else {
-            line = (line + " " + word).trim();
+            line = line ? line + " " + word : word;
         }
     });
     if (line)
@@ -44,6 +50,8 @@ function showList() {
 }
 
 function showStory(index) {
+    if (!titles[index])
+        return;
     ui.clear();
     ui.label("Story " + (index + 1), {y: 52, size: "small", color: "#9a9a9a"});
     toLines(titles[index], 20, 5).forEach((line, row) => ui.label(line, {y: 84 + row * 24, size: "small"}));
@@ -55,6 +63,7 @@ phone.onMessage(message => {
         titles = [];
     titles[story.index] = story.title;
     if (story.index === story.count - 1 || titles.length >= STORY_COUNT) {
+        titles = titles.filter(Boolean);
         storage.set("titles", titles.join("\n"));
         showList();
     }

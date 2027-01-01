@@ -1,7 +1,7 @@
 const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-const hours = ui.label("", { x: 120, y: 84, size: "large", color: "#2bd576" });
-const minutes = ui.label("", { x: 120, y: 138, size: "large" });
+const hours = ui.label("--", { x: 120, y: 84, size: "large", color: "accent" });
+const minutes = ui.label("--", { x: 120, y: 138, size: "large" });
 const day = ui.label("", { x: 120, y: 190, size: "small", color: "#9a9a9a" });
 
 function twoDigits(value) {

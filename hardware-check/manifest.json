@@ -1,0 +1,8 @@
+{
+  "id": "hardware-check",
+  "name": "Hardware check",
+  "version": 2,
+  "type": "app",
+  "permissions": ["heartRate", "motion"],
+  "sdkVersion": 1
+}
