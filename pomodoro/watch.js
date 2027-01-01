@@ -1,6 +1,6 @@
 // 25 minutes of focus, then 5 of rest. Swipe up to start over. Finished focus sessions are counted. A running period
-// keeps going after the app closes, and the watch rings when it ends; the next period then waits for Start, since a
-// closed app can't set the next ring. A paused one keeps its time left. Before the phone has set the watch's time,
+// keeps going after the app closes, and the watch rings when it ends; the next period then waits for Start, open or
+// closed, so a watch left alone doesn't go on counting focus nobody did. A paused one keeps its time left. Before the phone has set the watch's time,
 // Date.now() reads 0, so a period then counts down second by second while the app is open, and keeps its time left
 // like a paused one once it's closed.
 const FOCUS_MINUTES = 25;
@@ -115,8 +115,8 @@ function switchPeriod() {
 function finishPeriod() {
     stopTicking();
     switchPeriod();
+    storage.set("pausedSecondsLeft", "");
     haptics.pulse("double");
-    startTicking();
     render();
 }
 
@@ -171,8 +171,7 @@ function resumeSavedPeriod() {
         });
     } else if (savedEnd > Date.now()) {
         ringNote = "";
-        secondsLeft = Math.max(1, Math.round((savedEnd - Date.now()) / 1000));
-        ticker = timers.every(1000, tick);
+        startTicking(savedEnd);
         render();
     } else if (savedEnd > 0) {
         ringNote = "";

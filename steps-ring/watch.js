@@ -9,10 +9,17 @@ function twoDigits(value) {
     return String(value).padStart(2, "0");
 }
 
-face.onMinute(() => {
-    const now = clock.now();
+function showSteps() {
     const stepCount = sensors.steps();
-    time.setText(`${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`);
     steps.setText(`${stepCount} steps`);
     ring.setValue(Math.min(stepCount, STEP_GOAL));
+}
+
+face.onMinute(() => {
+    const now = clock.now();
+    time.setText(`${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`);
+    showSteps();
 });
+
+// Steps count on before the phone sets the watch's time, when the minute doesn't tick yet.
+timers.every(60000, showSteps);

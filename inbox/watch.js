@@ -54,7 +54,7 @@ function showList() {
         ui.label("All caught up", {y: 108, size: "medium"});
         return;
     }
-    ui.list(items.map(item => shorten((item.sender || item.app) + ": " + item.text, 24)), showItem);
+    ui.list(items.map(item => shorten(((item.sender || item.app) + ": " + item.text).replace(/\s+/g, " "), 24)), showItem);
 }
 
 function showItem(index) {

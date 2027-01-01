@@ -15,3 +15,6 @@ face.onMinute(() => {
     time.setText(now.getHours() + ":" + (now.getMinutes() < 10 ? "0" : "") + now.getMinutes());
     steps.setText(sensors.steps() + " steps");
 });
+
+// Steps count on before the phone sets the watch's time, when the minute doesn't tick yet.
+timers.every(60000, () => steps.setText(sensors.steps() + " steps"));

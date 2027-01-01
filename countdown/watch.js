@@ -1,6 +1,7 @@
 // Days until the dates set on the app's phone page, soonest first. Tap one for its date. Swipe down for the list again.
 let events = [];
 let shown = [];
+let openEvent = null;
 
 /** Events come from the phone as "name|2027-03-14" lines. */
 function load() {
@@ -47,6 +48,7 @@ function hasTime() {
 }
 
 function showList() {
+    openEvent = null;
     ui.clear();
     if (events.length > 0 && !hasTime()) {
         ui.label("Waiting for the time", {y: 104, size: "medium"});
@@ -67,6 +69,7 @@ function showEvent(index) {
     const event = shown[index];
     if (!event)
         return;
+    openEvent = event;
     const days = daysUntil(event.date);
     ui.clear();
     ui.label(shorten(event.name, 20), {y: 60, size: "medium"});
@@ -75,11 +78,20 @@ function showEvent(index) {
     ui.label(event.date, {y: 176, size: "small", color: "#9a9a9a"});
 }
 
-/** The phone answers the ask sent on opening, since a message sent while the app was closed never arrives. */
+/**
+ * The phone answers the ask sent on opening, since a message sent while the app was closed never arrives. A date the
+ * user opened meanwhile stays open, showing its new details if it's still there.
+ */
 phone.onMessage(message => {
     storage.set("events", message);
     load();
-    showList();
+    if (openEvent === null)
+        return showList();
+    const updated = events.find(event => event.name === openEvent.name);
+    if (!updated)
+        return showList();
+    shown = [updated];
+    showEvent(0);
 });
 
 touch.onSwipe(direction => {
@@ -87,12 +99,15 @@ touch.onSwipe(direction => {
         showList();
 });
 
-const waitForTime = timers.every(2000, () => {
-    if (!hasTime())
-        return;
-    timers.cancel(waitForTime);
-    showList();
-});
+if (!hasTime()) {
+    const waitForTime = timers.every(2000, () => {
+        if (!hasTime())
+            return;
+        timers.cancel(waitForTime);
+        if (openEvent === null)
+            showList();
+    });
+}
 
 load();
 showList();

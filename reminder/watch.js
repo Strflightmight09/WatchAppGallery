@@ -34,13 +34,15 @@ function set() {
     const seconds = (hours * 60 + minutes) * 60;
     if (seconds === 0)
         return;
+    const message = "Reminder: " + describe() + " are up";
     try {
-        timers.wakeIn(seconds, "Reminder: " + describe() + " are up");
+        timers.wakeIn(seconds, message);
     } catch (error) {
         showProblem(error.message);
         return;
     }
     storage.set("waitingUntil", String(Date.now() + seconds * 1000));
+    storage.set("message", message);
     haptics.pulse("double");
     render();
 }
@@ -79,6 +81,21 @@ function refreshWhileWaiting() {
     render();
 }
 
+/**
+ * Sets the wake-up again for a reminder still to come, since updating the app or changing its permissions takes the
+ * watch's wake-up away while the reminder stays saved here.
+ */
+function setWakeAgain() {
+    const waiting = Number(storage.get("waitingUntil"));
+    if (!(waiting > Date.now() && Date.now() > 0))
+        return;
+    try {
+        timers.wakeAt(waiting, storage.get("message") || "Reminder");
+    } catch (error) {
+        showProblem(error.message);
+    }
+}
+
 function cancel() {
     timers.cancelWake();
     storage.set("waitingUntil", "");
@@ -86,6 +103,7 @@ function cancel() {
 }
 
 render();
+setWakeAgain();
 timers.every(30000, refreshWhileWaiting);
 if (Date.now() === 0) {
     const waitForTime = timers.every(2000, () => {
@@ -93,5 +111,6 @@ if (Date.now() === 0) {
             return;
         timers.cancel(waitForTime);
         render();
+        setWakeAgain();
     });
 }

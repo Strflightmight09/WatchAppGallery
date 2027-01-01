@@ -1,5 +1,6 @@
 // Rounds of work and rest for a workout. Set the seconds with the wheels, then start; the watch buzzes at each change.
-// Work takes at least a second, and the last round ends without a rest.
+// Work takes at least a second, and the last round ends without a rest. While a workout runs, a double tap, which a
+// jump or a clap can set off, is kept from sending the watch home; swipe down to stop.
 const WORK_COLOR = "#2bd576";
 const REST_COLOR = "#ffb340";
 const ROUNDS = 8;
@@ -33,6 +34,7 @@ function start() {
     round = 1;
     beginPhase(true);
     ticker = timers.every(1000, tick);
+    touch.onDoubleTap(() => {});
 }
 
 function beginPhase(work) {
@@ -67,6 +69,7 @@ function tick() {
 function finish() {
     timers.cancel(ticker);
     ticker = null;
+    touch.onDoubleTap(null);
     haptics.pulse("double");
     ui.clear();
     ui.label("Done", {y: 100, size: "large", color: WORK_COLOR});
@@ -78,6 +81,7 @@ touch.onSwipe(direction => {
         return;
     timers.cancel(ticker);
     ticker = null;
+    touch.onDoubleTap(null);
     showSetup();
 });
 
