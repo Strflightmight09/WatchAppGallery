@@ -1,5 +1,5 @@
 // Tells the time in words, to the nearest five minutes.
-const ACCENT = "#2bd576";
+const ACCENT = "accent";
 const HOURS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
 const PHRASES = ["o'clock", "five past", "ten past", "quarter past", "twenty past", "twenty-five past", "half past",
     "twenty-five to", "twenty to", "quarter to", "ten to", "five to"];

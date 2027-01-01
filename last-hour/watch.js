@@ -21,7 +21,7 @@ function render() {
     }
     const steps = records.reduce((total, record) => total + record.steps, 0);
     const rates = records.map(record => record.heartRate).filter(rate => rate !== null);
-    ui.arc({radius: 112, value: Math.min(steps, 1000), max: 1000, color: "#2bd576"});
+    ui.arc({radius: 112, value: Math.min(steps, 1000), max: 1000, color: "accent"});
     ui.label("Last hour", {y: 46, size: "small", color: "#9a9a9a"});
     ui.label(String(steps), {y: 88, size: "large"});
     ui.label("steps", {y: 118, size: "small", color: "#9a9a9a"});

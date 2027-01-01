@@ -5,7 +5,7 @@
 // like a paused one once it's closed.
 const FOCUS_MINUTES = 25;
 const BREAK_MINUTES = 5;
-const FOCUS_COLOR = "#2bd576";
+const FOCUS_COLOR = "accent";
 const BREAK_COLOR = "#5ab0ff";
 
 let isFocus = storage.get("isFocus") !== "false";

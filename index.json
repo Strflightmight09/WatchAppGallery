@@ -60,7 +60,7 @@
       "id": "big-digits",
       "name": "Big digits",
       "description": "A watch face with large hours and minutes.",
-      "version": 2,
+      "version": 3,
       "folder": "big-digits",
       "files": [
         "manifest.json",
@@ -71,7 +71,7 @@
       "id": "steps-ring",
       "name": "Steps ring",
       "description": "A watch face that fills a ring toward 8,000 steps.",
-      "version": 3,
+      "version": 4,
       "folder": "steps-ring",
       "files": [
         "manifest.json",
@@ -82,7 +82,7 @@
       "id": "pomodoro",
       "name": "Pomodoro",
       "description": "25 minutes of focus, then 5 of rest. Rings you when a period ends, even with the app closed.",
-      "version": 9,
+      "version": 10,
       "folder": "pomodoro",
       "files": [
         "manifest.json",
@@ -104,7 +104,7 @@
       "id": "intervals",
       "name": "Intervals",
       "description": "Rounds of work and rest for a workout.",
-      "version": 3,
+      "version": 4,
       "folder": "intervals",
       "files": [
         "manifest.json",
@@ -115,7 +115,7 @@
       "id": "flashcards",
       "name": "Flashcards",
       "description": "Study cards you write on the phone.",
-      "version": 5,
+      "version": 6,
       "folder": "flashcards",
       "files": [
         "manifest.json",
@@ -127,7 +127,7 @@
       "id": "simon",
       "name": "Simon",
       "description": "Watch the moves, then swipe them back.",
-      "version": 1,
+      "version": 2,
       "folder": "simon",
       "files": [
         "manifest.json",
@@ -138,7 +138,7 @@
       "id": "word-clock",
       "name": "Word clock",
       "description": "A watch face that tells the time in words.",
-      "version": 2,
+      "version": 3,
       "folder": "word-clock",
       "files": [
         "manifest.json",
@@ -149,7 +149,7 @@
       "id": "ring-clock",
       "name": "Ring clock",
       "description": "A watch face with rings for the hours and minutes.",
-      "version": 3,
+      "version": 4,
       "folder": "ring-clock",
       "files": [
         "manifest.json",
@@ -160,7 +160,7 @@
       "id": "media-remote",
       "name": "Media Remote",
       "description": "Play, pause, skip and change the volume of what's playing on the phone.",
-      "version": 6,
+      "version": 7,
       "folder": "media-remote",
       "files": [
         "manifest.json",
@@ -182,7 +182,7 @@
       "id": "gesture-pad",
       "name": "Gesture Pad",
       "description": "Your phone screen gestures as a list, one tap each.",
-      "version": 3,
+      "version": 4,
       "folder": "gesture-pad",
       "files": [
         "manifest.json",
@@ -216,7 +216,7 @@
       "id": "last-hour",
       "name": "Last Hour",
       "description": "Steps and heart rate over the last hour.",
-      "version": 3,
+      "version": 4,
       "folder": "last-hour",
       "files": [
         "manifest.json",

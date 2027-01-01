@@ -1,5 +1,5 @@
 // Watch the moves, then swipe them back in the same order. Each round adds one more.
-const ACCENT = "#2bd576";
+const ACCENT = "accent";
 const MOVES = ["up", "right", "down", "left"];
 const NAMES = {up: "Up", right: "Right", down: "Down", left: "Left"};
 const SHOW_MILLISECONDS = 650;

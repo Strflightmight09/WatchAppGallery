@@ -1,4 +1,4 @@
-// Your phone screen gestures, one tap each. Set them up in the phone app under Settings, Screen gestures.
+// Your phone screen gestures, one tap each. Set them up on the Gestures page in the phone app's Custom tab.
 const GREY = "#9a9a9a";
 let shownNames = null;
 
@@ -34,7 +34,7 @@ function show() {
     ui.clear();
     if (presets.length === 0) {
         ui.label("No gestures yet", {y: 100, size: "medium"});
-        ui.label("Add some in the phone app", {y: 132, size: "small", color: GREY});
+        ui.label("Add some in the Custom tab", {y: 132, size: "small", color: GREY});
         return true;
     }
     ui.list(presets.map(preset => preset.name), index => {

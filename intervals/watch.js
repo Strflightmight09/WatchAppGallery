@@ -1,7 +1,7 @@
 // Rounds of work and rest for a workout. Set the seconds with the wheels, then start; the watch buzzes at each change.
 // Work takes at least a second, and the last round ends without a rest. While a workout runs, a double tap, which a
 // jump or a clap can set off, is kept from sending the watch home; swipe down to stop.
-const WORK_COLOR = "#2bd576";
+const WORK_COLOR = "accent";
 const REST_COLOR = "#ffb340";
 const ROUNDS = 8;
 

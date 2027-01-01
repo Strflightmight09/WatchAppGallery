@@ -1,5 +1,5 @@
 // Hours on the inner ring and minutes on the outer one, with the time and today's steps in the middle.
-const MINUTE_COLOR = "#2bd576";
+const MINUTE_COLOR = "accent";
 const HOUR_COLOR = "#5ab0ff";
 
 const minutes = ui.arc({radius: 112, value: 0, max: 60, color: MINUTE_COLOR});

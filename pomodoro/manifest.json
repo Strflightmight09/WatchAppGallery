@@ -1,7 +1,7 @@
 {
   "id": "pomodoro",
   "name": "Pomodoro",
-  "version": 9,
+  "version": 10,
   "type": "app",
   "permissions": [
     "backgroundTimers"

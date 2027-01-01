@@ -1,5 +1,5 @@
 // Cards come from the phone page. Tap Flip to see the back, swipe left or right to move between cards.
-const ACCENT = "#2bd576";
+const ACCENT = "accent";
 let cards = JSON.parse(storage.get("cards") || "[]");
 let incoming = null;
 let index = 0;

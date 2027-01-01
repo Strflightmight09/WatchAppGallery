@@ -30,7 +30,7 @@ function render() {
 function build(state) {
     shownState = state;
     ui.clear();
-    volume = ui.arc({radius: 112, value: 0, max: 100, color: "#2bd576"});
+    volume = ui.arc({radius: 112, value: 0, max: 100, color: "accent"});
     title = ui.label("", {y: 66, size: "medium"});
     artist = ui.label("", {y: 92, size: "small", color: "#9a9a9a"});
     ui.button("<<", {x: 56, y: 122, width: 56, height: 44}, () => send("previous"));
