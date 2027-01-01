@@ -92,7 +92,8 @@ function setWakeAgain() {
     try {
         timers.wakeAt(waiting, storage.get("message") || "Reminder");
     } catch (error) {
-        showProblem(error.message);
+        storage.set("waitingUntil", "");
+        showProblem("It won't ring: " + error.message);
     }
 }
 

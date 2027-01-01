@@ -87,7 +87,8 @@ phone.onMessage(message => {
     load();
     if (openEvent === null)
         return showList();
-    const updated = events.find(event => event.name === openEvent.name);
+    const updated = events.find(event => event.name === openEvent.name && event.date === openEvent.date)
+        || events.find(event => event.name === openEvent.name);
     if (!updated)
         return showList();
     shown = [updated];

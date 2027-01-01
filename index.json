@@ -171,7 +171,7 @@
       "id": "reminder",
       "name": "Reminder",
       "description": "Pick a time on a wheel, and the watch rings you then, even with the app closed.",
-      "version": 5,
+      "version": 6,
       "folder": "reminder",
       "files": [
         "manifest.json",
@@ -251,7 +251,7 @@
       "id": "countdown",
       "name": "Countdown",
       "description": "Days until the dates you set, on the watch and the Watch tab.",
-      "version": 7,
+      "version": 8,
       "folder": "countdown",
       "files": [
         "manifest.json",
