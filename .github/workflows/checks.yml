@@ -1,0 +1,27 @@
+# Checks that index.json and the app folders agree and that every watch app parses, on each push and pull request.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gallery:
+    name: Gallery apps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the index and the apps
+        run: node .github/scripts/check-gallery.mjs
